@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 08 — Add/Edit Hotel Listing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 26px 34px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+  .top-row{ display:flex; align-items:center; justify-content:space-between; margin:20px 0 0; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .draft-tag{ padding:7px 13px; font-size:10.5px; font-weight:800; border-radius:100px; }
+
+  .hero-block{ margin:20px 0 20px; }
+  .step-tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; font-size:10.5px; font-weight:700; margin-bottom:16px; }
+  .step-tag .dot{ width:5px; height:5px; border-radius:50%; background:#E3A93F; }
+  h2.title{ font-family:'Fraunces'; font-style:italic; font-size:23px; font-weight:600; margin-bottom:8px; line-height:1.2; }
+  .desc{ font-size:13px; line-height:1.5; max-width:290px; }
+
+  .section-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; margin-top:22px; display:flex; align-items:center; justify-content:space-between; }
+  .section-label:first-of-type{ margin-top:0; }
+  .section-label .req{ color:#E3A93F; font-size:9.5px; text-transform:none; font-weight:700; }
+
+  /* Photo gallery */
+  .photo-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .photo-tile{ aspect-ratio:1; border-radius:14px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+  .photo-tile.filled{ background:linear-gradient(135deg,#4a3320,#2a1d12); }
+  .photo-tile.filled svg{ width:22px; height:22px; opacity:0.5; }
+  .photo-tile.cover-badge::after{ content:"Cover"; position:absolute; bottom:5px; left:5px; font-size:8px; font-weight:800; background:rgba(227,169,63,0.9); color:#15120E; padding:2px 6px; border-radius:100px; }
+  .photo-tile.add{ border:1.5px dashed rgba(255,255,255,0.25); flex-direction:column; gap:4px; }
+  .stage.light .photo-tile.add{ border-color:rgba(28,23,16,0.2); }
+  .photo-tile.add svg{ width:18px; height:18px; }
+  .photo-tile.add span{ font-size:9px; font-weight:700; }
+  .photo-hint{ font-size:10.5px; margin-top:8px; }
+
+  .field-block{ margin-bottom:16px; }
+  .field-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+  .text-field{ display:flex; align-items:center; border-radius:16px; padding:15px 16px; }
+  .text-field input{ flex:1; background:none; border:none; outline:none; font-size:14px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .text-field input::placeholder{ color:inherit; opacity:0.35; font-weight:500; }
+
+  /* Star rating */
+  .star-row{ display:flex; gap:8px; }
+  .star-pick{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+  .star-pick svg{ width:18px; height:18px; }
+  .star-pick.on svg{ fill:#E3A93F; }
+  .star-pick.off svg{ fill:none; stroke:currentColor; stroke-width:12; opacity:0.35; }
+
+  .amenity-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .amenity-chip{ display:flex; align-items:center; gap:9px; padding:11px 12px; border-radius:14px; font-size:12px; font-weight:700; }
+  .amenity-chip.selected{ border:1.5px solid #E3A93F !important; }
+  .amenity-chip svg{ width:16px; height:16px; flex-shrink:0; }
+
+  /* Pricing */
+  .price-field{ display:flex; align-items:center; border-radius:16px; padding:15px 18px 15px 16px; gap:8px; }
+  .price-field .curr{ font-size:13px; font-weight:800; opacity:0.5; flex-shrink:0; }
+  .price-field input{ flex:1; min-width:0; background:none; border:none; outline:none; font-family:'Fraunces'; font-size:20px; font-weight:700; color:inherit; }
+  .price-field .per{ font-size:11px; font-weight:600; opacity:0.5; flex-shrink:0; white-space:nowrap; }
+
+  /* Policy card */
+  .policy-card{ border-radius:16px; padding:14px 16px; display:flex; gap:10px; align-items:flex-start; }
+  .policy-card svg{ width:16px; height:16px; flex-shrink:0; margin-top:1px; }
+  .policy-title{ font-size:12.5px; font-weight:800; margin-bottom:3px; }
+  .policy-body{ font-size:11.5px; line-height:1.5; }
+  .policy-edit{ font-size:10.5px; font-weight:800; text-decoration:underline; margin-top:6px; cursor:pointer; display:inline-block; }
+  .commission-note{ font-size:10.5px; margin-top:8px; line-height:1.5; }
+
+  /* Room type row */
+  .room-row{ display:flex; align-items:center; justify-content:space-between; border-radius:16px; padding:14px 16px; margin-bottom:10px; }
+  .room-info .rn{ font-size:13px; font-weight:700; margin-bottom:2px; }
+  .room-info .rp{ font-size:11.5px; }
+  .room-arrow{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .room-arrow svg{ width:11px; height:11px; }
+  .add-room-btn{ display:flex; align-items:center; justify-content:center; gap:8px; border-radius:16px; padding:14px; font-size:12.5px; font-weight:700; border:1.5px dashed rgba(227,169,63,0.5); }
+  .add-room-btn svg{ width:14px; height:14px; }
+
+  .btn-row{ display:flex; gap:10px; margin-top:24px; margin-bottom:8px; }
+  .btn-outline{ flex:1; text-align:center; padding:15px; border-radius:100px; font-size:13.5px; font-weight:800; border:1.5px solid rgba(255,255,255,0.25); }
+  .stage.light .btn-outline{ border-color:rgba(28,23,16,0.2); }
+  .cta-glass{
+    flex:1.4; display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:15px; border-radius:100px;
+    background:rgba(227,169,63,0.88);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.4);
+    border-top-color:rgba(255,255,255,0.7);
+    box-shadow:0 10px 26px rgba(227,169,63,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    color:#15120E; font-weight:800; font-size:13.5px;
+  }
+  .cta-glass svg{ width:14px; height:14px; }
+</style>
+</head>
+<body>
+
+<h1>Screen 08 — Business: Add/Edit Hotel Listing</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="top-row">
+      <div class="glass back-btn txt-primary">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+      </div>
+      <div class="glass draft-tag txt-dim">Draft saved · 9:40 AM</div>
+    </div>
+
+    <div class="hero-block">
+      <div class="glass step-tag txt-primary"><span class="dot"></span>New listing · Hotel</div>
+      <h2 class="title txt-primary">Create your hotel listing</h2>
+      <p class="desc txt-dim">This is what guests see when they search Lalibela hotels.</p>
+    </div>
+
+    <div class="section-label txt-faint">Photos <span class="req">Min. 3 required</span></div>
+    <div class="photo-grid">
+      <div class="photo-tile filled cover-badge"><svg viewBox="0 0 256 256" fill="#fff"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg></div>
+      <div class="photo-tile filled"><svg viewBox="0 0 256 256" fill="#fff"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg></div>
+      <div class="photo-tile filled"><svg viewBox="0 0 256 256" fill="#fff"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg></div>
+      <div class="glass photo-tile add txt-primary">
+        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18"><line x1="128" y1="56" x2="128" y2="200"/><line x1="56" y1="128" x2="200" y2="128"/></svg>
+        <span>Add</span>
+      </div>
+      <div class="glass photo-tile add txt-primary">
+        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18"><line x1="128" y1="56" x2="128" y2="200"/><line x1="56" y1="128" x2="200" y2="128"/></svg>
+        <span>Add</span>
+      </div>
+      <div class="glass photo-tile add txt-primary">
+        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18"><line x1="128" y1="56" x2="128" y2="200"/><line x1="56" y1="128" x2="200" y2="128"/></svg>
+        <span>Add</span>
+      </div>
+    </div>
+    <div class="photo-hint txt-faint">Tap the star on any photo to set it as your listing cover. First photo is used by default.</div>
+
+    <div class="section-label txt-faint">Hotel name</div>
+    <div class="field-block">
+      <div class="glass text-field txt-primary">
+        <input type="text" placeholder="e.g. Lucy Hotel Lalibela" value="Lucy Hotel Lalibela">
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Address</div>
+    <div class="field-block">
+      <div class="glass text-field txt-primary">
+        <input type="text" placeholder="Street, area, city" value="Sq. Kidus Giyorgis Rd, Lalibela">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" style="opacity:0.4;"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,120a32,32,0,1,1,32-32A32,32,0,0,1,128,136Z"/></svg>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Star rating</div>
+    <div class="field-block">
+      <div class="star-row">
+        <div class="glass star-pick on txt-primary"><svg viewBox="0 0 256 256"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg></div>
+        <div class="glass star-pick on txt-primary"><svg viewBox="0 0 256 256"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg></div>
+        <div class="glass star-pick on txt-primary"><svg viewBox="0 0 256 256"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg></div>
+        <div class="glass star-pick off txt-primary"><svg viewBox="0 0 256 256"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg></div>
+        <div class="glass star-pick off txt-primary"><svg viewBox="0 0 256 256"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg></div>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Amenities</div>
+    <div class="field-block">
+      <div class="amenity-grid">
+        <div class="glass amenity-chip selected txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M32,120a136,136,0,0,1,192,0 M68,156a88,88,0,0,1,120,0 M104,192a40,40,0,0,1,48,0"/><circle cx="128" cy="220" r="10" fill="#E3A93F" stroke="none"/></svg>Free WiFi</div>
+        <div class="glass amenity-chip selected txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><rect x="32" y="72" width="192" height="120" rx="10"/><path d="M32,152 h192"/></svg>Parking</div>
+        <div class="glass amenity-chip selected txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M32,152 a96,64 0 0,1 192,0 M16,152 h224 M16,184 h224 M64,152 v-16 a16,16 0 0,1 16,-16 h96 a16,16 0 0,1 16,16 v16"/></svg>Breakfast included</div>
+        <div class="glass amenity-chip selected txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><circle cx="128" cy="88" r="24"/><path d="M40,208 a88,64 0 0,1 176,0"/></svg>Pool</div>
+        <div class="glass amenity-chip txt-dim"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" style="opacity:0.5;"><rect x="40" y="88" width="176" height="112" rx="14"/><path d="M76,88 v-16 a20,20 0 0,1 20,-20 h64 a20,20 0 0,1 20,20 v16"/></svg>Air conditioning</div>
+        <div class="glass amenity-chip txt-dim"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14" style="opacity:0.5;"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg>Pet friendly</div>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Description</div>
+    <div class="field-block">
+      <div class="glass text-field txt-primary" style="align-items:flex-start; height:76px;">
+        <textarea style="width:100%;height:100%;background:none;border:none;outline:none;resize:none;font-family:'Inter';font-size:13px;font-weight:500;line-height:1.5;color:inherit;">A boutique hotel steps from the rock-hewn churches, with rooftop views over the escarpment and traditional Ethiopian breakfast included.</textarea>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Base price per night</div>
+    <div class="field-block">
+      <div class="glass price-field txt-primary">
+        <span class="curr">ETB</span>
+        <input type="text" value="3,200">
+        <span class="per">/ night</span>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Cancellation policy</div>
+    <div class="field-block">
+      <div class="glass policy-card txt-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#E3A93F" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 3"/></svg>
+        <div>
+          <div class="policy-title">Free cancellation up to 24h before check-in</div>
+          <div class="policy-body txt-dim">A one-night charge applies for cancellations inside 24 hours or no-shows.</div>
+          <div class="commission-note txt-faint">Platform fee: 10% + 15% VAT on commission · Payout 48h after check-in</div>
+          <div class="policy-edit gold">Change policy</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Room types <span class="req">Add at least 1</span></div>
+    <div class="glass room-row txt-primary">
+      <div class="room-info">
+        <div class="rn">Standard Room</div>
+        <div class="rp txt-dim">ETB 3,200/night · 6 rooms · Sleeps 2</div>
+      </div>
+      <div class="glass room-arrow txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M181.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L164.69,128,98.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,181.66,133.66Z"/></svg></div>
+    </div>
+    <div class="glass room-row txt-primary">
+      <div class="room-info">
+        <div class="rn">Deluxe Rooftop Suite</div>
+        <div class="rp txt-dim">ETB 5,600/night · 3 rooms · Sleeps 2</div>
+      </div>
+      <div class="glass room-arrow txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M181.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L164.69,128,98.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,181.66,133.66Z"/></svg></div>
+    </div>
+    <div class="add-room-btn gold" style="margin-bottom:10px;">
+      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18"><line x1="128" y1="56" x2="128" y2="200"/><line x1="56" y1="128" x2="200" y2="128"/></svg>
+      Add room type
+    </div>
+
+    <div class="btn-row">
+      <div class="glass btn-outline txt-primary">Save Draft</div>
+      <div class="cta-glass">
+        Publish Listing
+        <svg viewBox="0 0 256 256" fill="#15120E"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.amenity-chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.classList.toggle('selected'));
+  });
+
+  document.querySelectorAll('.star-pick').forEach((star, i) => {
+    star.addEventListener('click', () => {
+      document.querySelectorAll('.star-pick').forEach((s, j) => {
+        s.classList.toggle('on', j <= i);
+        s.classList.toggle('off', j > i);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

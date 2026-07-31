@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Video Feed</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .note{ color:rgba(244,238,224,0.5); font-size:11.5px; margin-bottom:24px; text-align:center; max-width:340px; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; background:#0a0a0a; }
+
+  .video-bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(227,169,63,0.28), transparent 50%),
+      radial-gradient(circle at 75% 70%, rgba(90,60,140,0.35), transparent 55%),
+      linear-gradient(175deg, #3a2e22 0%, #1a140e 60%, #0d0a07 100%);
+  }
+  .scrim-top{ position:absolute; top:0; left:0; right:0; height:160px; z-index:1; background:linear-gradient(180deg, rgba(0,0,0,0.5), transparent); }
+  .scrim-bottom{ position:absolute; bottom:0; left:0; right:0; height:280px; z-index:1; background:linear-gradient(0deg, rgba(0,0,0,0.65), transparent); }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+
+  .feed-tabs{ position:relative; z-index:5; display:flex; justify-content:center; gap:22px; margin-top:18px; }
+  .feed-tab{ font-size:14.5px; font-weight:700; color:rgba(244,238,224,0.5); padding-bottom:8px; position:relative; }
+  .feed-tab.active{ color:#F4EEE0; }
+  .feed-tab.active::after{ content:""; position:absolute; bottom:0; left:50%; transform:translateX(-50%) rotate(45deg); width:5px; height:5px; background:#E3A93F; }
+
+  .search-icon-top{ position:absolute; top:52px; right:20px; z-index:5; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .search-icon-top svg{ width:15px; height:15px; color:#F4EEE0; }
+
+  /* Right action rail — minimal, no redundant follow control, consistent thin-line icon family */
+  .action-rail{ position:absolute; right:16px; bottom:158px; z-index:5; display:flex; flex-direction:column; align-items:center; gap:24px; }
+  .action-item{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .action-icon{ width:27px; height:27px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.5)); }
+  .action-icon svg{ width:100%; height:100%; }
+  .action-label{ font-size:10px; font-weight:700; color:#F4EEE0; text-shadow:0 1px 4px rgba(0,0,0,0.55); }
+
+  .action-book{ width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; margin-top:2px;
+    background:linear-gradient(155deg, #f0c169, #E3A93F 55%, #c98f30);
+    box-shadow:0 6px 16px rgba(227,169,63,0.5), inset 0 1px 1px rgba(255,255,255,0.6); }
+  .action-book svg{ width:20px; height:20px; }
+
+  /* Bottom content info */
+  .feed-info{ position:absolute; left:20px; right:76px; bottom:118px; z-index:5; color:#fff; }
+  .creator-row{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .mini-avatar{ width:28px; height:28px; border-radius:50%; background:linear-gradient(145deg,#E3A93F,#c47f2a); display:flex; align-items:center; justify-content:center; font-family:'Fraunces'; font-size:11px; font-weight:700; color:#15120E; flex-shrink:0; }
+  .creator-name{ font-size:13.5px; font-weight:800; }
+  .biz-badge{ display:inline-flex; align-items:center; gap:3px; font-size:9px; font-weight:800; padding:2px 7px; border-radius:100px; background:rgba(227,169,63,0.9); color:#15120E; margin-left:4px; }
+  .biz-badge svg{ width:8px; height:8px; }
+  .follow-pill{ font-size:10.5px; font-weight:800; padding:5px 12px; border-radius:100px; border:1.3px solid rgba(255,255,255,0.6); margin-left:auto; color:#fff; }
+
+  .caption{ font-size:13px; line-height:1.5; margin-bottom:8px; text-shadow:0 1px 3px rgba(0,0,0,0.3); }
+  .caption b{ color:#E3A93F; }
+  .location-chip{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:6px 12px; border-radius:100px; color:#fff; }
+  .location-chip svg{ width:11px; height:11px; }
+
+  /* Bottom nav — floating capsule, inset from edges, single consistent icon family, tilet-diamond active marker */
+  .nav-wrap{ position:absolute; left:18px; right:18px; bottom:20px; z-index:6; display:flex; align-items:center; }
+  .nav-capsule{ flex:1; height:60px; border-radius:100px; display:flex; align-items:center; justify-content:space-around;
+    background:rgba(20,16,10,0.55); backdrop-filter:blur(18px) saturate(160%); border:1px solid rgba(255,255,255,0.14); }
+  .nav-item{ display:flex; flex-direction:column; align-items:center; gap:5px; width:44px; }
+  .nav-item svg{ width:19px; height:19px; }
+  .nav-item span{ font-size:8.5px; font-weight:700; letter-spacing:0.01em; }
+  .nav-item.active svg{ color:#E3A93F; }
+  .nav-item.active span{ color:#E3A93F; }
+  .nav-item:not(.active) svg, .nav-item:not(.active) span{ color:rgba(244,238,224,0.45); }
+  .nav-dot{ width:4px; height:4px; transform:rotate(45deg); background:#E3A93F; margin-top:-2px; opacity:0; }
+  .nav-item.active .nav-dot{ opacity:1; }
+
+  .nav-add{ width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin:0 8px;
+    background:linear-gradient(155deg, #f0c169, #E3A93F 55%, #c98f30);
+    box-shadow:0 8px 20px rgba(227,169,63,0.5), inset 0 1px 1px rgba(255,255,255,0.6);
+    border:3px solid #0a0a0a; }
+  .nav-add svg{ width:20px; height:20px; color:#15120E; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Video Feed (For You / Following / Nearby)</h1>
+<div class="note">Redesigned: no duplicate follow control, minimal thin-line icon rail, floating capsule nav with a single raised upload button.</div>
+
+<div class="stage" id="stage">
+  <div class="video-bg"></div>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="glass search-icon-top">
+    <svg viewBox="0 0 256 256" fill="currentColor"><path d="M228.24,214.34l-46.9-46.9a91.36,91.36,0,1,0-13.9,13.9l46.9,46.9a10,10,0,0,0,13.9-13.9ZM43,112a69,69,0,1,1,69,69A69.07,69.07,0,0,1,43,112Z"/></svg>
+  </div>
+
+  <div class="feed-tabs">
+    <div class="feed-tab">Following</div>
+    <div class="feed-tab active">For You</div>
+    <div class="feed-tab">Nearby</div>
+  </div>
+
+  <div class="action-rail">
+    <div class="action-item">
+      <div class="action-icon"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg></div>
+      <div class="action-label">3,204</div>
+    </div>
+    <div class="action-item">
+      <div class="action-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#F4EEE0" stroke-width="14"><path d="M128,24C70.6,24,24,66,24,118c0,29.3,15.3,55.5,39.2,72.9L54,224a8,8,0,0,0,11.7,8.9l45.6-24.6A140.8,140.8,0,0,0,128,212c57.4,0,104-42,104-94S185.4,24,128,24Z"/></svg></div>
+      <div class="action-label">148</div>
+    </div>
+    <div class="action-item">
+      <div class="action-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#F4EEE0" stroke-width="14"><path d="M237.7,111.8,141.7,15.8a8,8,0,0,0-13.7,5.7V64.4C56.4,73.6,16,133.7,16,199.9v11.7a8,8,0,0,0,14.3,4.9c22-28.1,54.5-45.6,97.7-49.2v37a8,8,0,0,0,13.7,5.6l96-96A8,8,0,0,0,237.7,111.8Z"/></svg></div>
+    </div>
+    <div class="action-item">
+      <div class="action-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#F4EEE0" stroke-width="14"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.4,6.7L128,190l59.6,40.7A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></svg></div>
+    </div>
+    <div class="action-item">
+      <div class="action-book"><svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="16"><rect x="40" y="56" width="176" height="152" rx="16"/><path d="M40,100 h176"/><path d="M84,32 v40 M172,32 v40"/><path d="M92,148 l24,24 48,-48"/></svg></div>
+      <div class="action-label" style="color:#E3A93F;">Book</div>
+    </div>
+  </div>
+
+  <div class="feed-info">
+    <div class="creator-row">
+      <div class="mini-avatar">LH</div>
+      <div class="creator-name">@lucyhotel.lalibela <span class="biz-badge"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24l14,14 20,-6 10,18 20,4 -2,20 16,12 -10,18 6,20 -18,10 -4,20 -20,-2 -12,16 -18,-10 -20,6 -10,-18 -20,-4 2,-20 -16,-12 10,-18 -6,-20 18,-10 4,-20 20,2Z"/></svg>Verified</span></div>
+      <div class="follow-pill">Follow</div>
+    </div>
+    <div class="caption">Sunrise from our rooftop — this is what <b>ETB 3,200/night</b> looks like in Lalibela 🌄 #Ethiopia #Lalibela</div>
+    <div class="glass location-chip">
+      <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg>
+      Lucy Hotel Lalibela · Tap to view listing
+    </div>
+  </div>
+
+  <div class="nav-wrap">
+    <div class="nav-capsule">
+      <div class="nav-item">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M225,134.6,143.5,53.1a21.5,21.5,0,0,0-31,0L31,134.6a6,6,0,0,0,4.2,10.2H56v72a14,14,0,0,0,14,14H186a14,14,0,0,0,14-14v-72h20.8A6,6,0,0,0,225,134.6Z"/></svg>
+        <span>Discover</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A16,16,0,0,0,88.32,229.65L232.4,141.51a16,16,0,0,0,0-27Z"/></svg>
+        <span>Feed</span>
+        <div class="nav-dot"></div>
+      </div>
+    </div>
+    <div class="nav-add">
+      <svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg>
+    </div>
+    <div class="nav-capsule">
+      <div class="nav-item">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24a104,104,0,1,0,104,104A104.13,104.13,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm12-88H144v-8a12,12,0,0,0-24,0v8H116a12,12,0,0,0,0,24h4v20a12,12,0,0,0,24,0V152h4a12,12,0,0,0,0-24Z"/></svg>
+        <span>Bookings</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M230.9,212c-15.5-27.6-38.6-47.9-66-59.2a68,68,0,1,0-73.8,0c-27.4,11.3-50.5,31.6-66,59.2a8,8,0,1,0,13.9,7.9C57.4,182.5,90.5,160,128,160s70.6,22.5,89,59.9a8,8,0,0,0,13.9-7.9Z"/></svg>
+        <span>Profile</span>
+        <div class="nav-dot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.feed-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.feed-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

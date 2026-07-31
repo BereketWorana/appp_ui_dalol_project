@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Event Detail + Ticket Selection</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .scroll-area{ position:relative; z-index:2; height:100%; overflow-y:auto; padding-bottom:120px; }
+  .scroll-area::-webkit-scrollbar{ display:none; }
+
+  .hero{ position:relative; height:230px; background:linear-gradient(135deg,#3a2e5a,#181228); }
+  .hero-top{ position:absolute; top:16px; left:22px; right:22px; display:flex; justify-content:space-between; z-index:5; }
+  .icon-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .icon-btn svg{ width:15px; height:15px; }
+  .top-right{ display:flex; gap:8px; }
+
+  .sheet{ position:relative; z-index:2; margin-top:-22px; border-radius:26px 26px 0 0; padding:20px 22px 0; }
+  .drag-handle{ width:36px; height:4px; border-radius:100px; background:rgba(255,255,255,0.2); margin:0 auto 16px; }
+  .stage.light .drag-handle{ background:rgba(28,23,16,0.18); }
+
+  .cat-tag{ display:inline-flex; font-size:9.5px; font-weight:800; padding:4px 10px; border-radius:100px; background:rgba(227,169,63,0.16); color:#E3A93F; margin-bottom:10px; }
+  .ev-name{ font-family:'Fraunces'; font-style:italic; font-size:21px; font-weight:600; margin-bottom:14px; line-height:1.2; }
+
+  .info-list{ margin-bottom:18px; }
+  .info-row{ display:flex; align-items:center; gap:10px; margin-bottom:11px; }
+  .info-row .ii{ width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:rgba(227,169,63,0.12); flex-shrink:0; }
+  .info-row .ii svg{ width:16px; height:16px; }
+  .info-row .it{ font-size:12.5px; font-weight:700; margin-bottom:1px; }
+  .info-row .is{ font-size:10.5px; }
+
+  .going-strip{ display:flex; align-items:center; gap:8px; margin-bottom:20px; }
+  .going-avatars{ display:flex; }
+  .ga{ width:26px; height:26px; border-radius:50%; border:2px solid #14101a; margin-left:-8px; display:flex; align-items:center; justify-content:center; font-family:'Fraunces'; font-size:9px; font-weight:700; color:#15120E; }
+  .stage.light .ga{ border-color:#f3eee4; }
+  .ga:first-child{ margin-left:0; }
+  .going-strip span{ font-size:11.5px; }
+
+  .section{ margin-bottom:20px; }
+  .section-title{ font-family:'Fraunces'; font-size:15.5px; font-weight:600; margin-bottom:10px; }
+  .about-text{ font-size:12.5px; line-height:1.6; }
+  .about-text .more{ font-weight:700; text-decoration:underline; }
+
+  /* Ticket tiers */
+  .tier-card{ border-radius:18px; padding:14px 16px; margin-bottom:10px; display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .tier-card.selected{ border:1.5px solid #E3A93F !important; }
+  .tier-info{ flex:1; }
+  .tier-name{ font-size:13px; font-weight:700; margin-bottom:2px; }
+  .tier-desc{ font-size:10.5px; margin-bottom:6px; }
+  .tier-left{ font-size:10px; font-weight:700; }
+  .tier-price{ font-size:15px; font-weight:700; font-family:'Fraunces'; text-align:right; }
+  .tier-stepper{ display:flex; align-items:center; gap:8px; border-radius:9px; padding:3px; margin-top:8px; }
+  .tier-stepper .qbtn{ width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+  .tier-stepper .qbtn svg{ width:9px; height:9px; }
+  .tier-stepper .qn{ font-size:12px; font-weight:700; width:14px; text-align:center; }
+
+  .sold-out-badge{ font-size:9px; font-weight:800; padding:3px 8px; border-radius:100px; background:rgba(224,131,97,0.18); color:#E08361; }
+
+  /* Sticky checkout bar */
+  .checkout-bar{ position:absolute; bottom:14px; left:14px; right:14px; z-index:10; padding:14px 18px; display:flex; align-items:center; gap:12px; border-radius:22px; }
+  .co-info{ flex:1; }
+  .co-count{ font-size:10px; }
+  .co-amt{ font-family:'Fraunces'; font-size:17px; font-weight:700; }
+  .co-cta{ display:flex; align-items:center; gap:6px; padding:13px 20px; border-radius:100px;
+    background:rgba(227,169,63,0.9); color:#15120E; font-weight:800; font-size:13px;
+    box-shadow:0 10px 24px rgba(227,169,63,0.35); }
+  .co-cta svg{ width:12px; height:12px; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Event Detail + Ticket Selection</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+
+  <div class="scroll-area">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="top-right">
+          <div class="glass icon-btn txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16"><circle cx="176" cy="60" r="28"/><circle cx="80" cy="128" r="28"/><circle cx="176" cy="196" r="28"/><line x1="103" y1="114" x2="153" y2="74"/><line x1="103" y1="142" x2="153" y2="182"/></svg></div>
+          <div class="glass icon-btn gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass sheet txt-primary">
+      <div class="drag-handle"></div>
+
+      <div class="cat-tag">Festival</div>
+      <div class="ev-name">Timkat Eve Celebration</div>
+
+      <div class="info-list">
+        <div class="info-row">
+          <div class="ii"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><rect x="32" y="48" width="192" height="176" rx="16"/><path d="M32,96 h192"/><path d="M84,24 v48 M172,24 v48"/></svg></div>
+          <div><div class="it">Fri, Sep 19 · 6:00 PM – Late</div><div class="is txt-dim">Add to calendar</div></div>
+        </div>
+        <div class="info-row">
+          <div class="ii"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg></div>
+          <div><div class="it">Fasilides Bath, Gonder</div><div class="is txt-dim">2.1 km away · View on map</div></div>
+        </div>
+        <div class="info-row">
+          <div class="ii"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg></div>
+          <div><div class="it">Organized by Gonder Cultural Office</div><div class="is txt-dim">Verified organizer</div></div>
+        </div>
+      </div>
+
+      <div class="going-strip">
+        <div class="going-avatars">
+          <div class="ga" style="background:linear-gradient(145deg,#E3A93F,#c47f2a);">HM</div>
+          <div class="ga" style="background:linear-gradient(145deg,#8ac4a8,#4d8a6f);">DT</div>
+          <div class="ga" style="background:linear-gradient(145deg,#c48ac4,#8a4d8a);">SB</div>
+        </div>
+        <span class="txt-dim"><b class="txt-primary">2,140</b> people going</span>
+      </div>
+
+      <div class="section">
+        <div class="section-title txt-primary">About this event</div>
+        <div class="about-text txt-dim">Join thousands celebrating Timkat Eve at the historic Fasilides Bath — traditional procession, choral singing, and an all-night vigil ahead of the main Timkat ceremony. <span class="gold more">Read more</span></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title txt-primary">Select tickets</div>
+
+        <div class="glass tier-card selected txt-primary">
+          <div class="tier-info">
+            <div class="tier-name">Free Entry</div>
+            <div class="tier-desc txt-dim">General access to the festival grounds</div>
+            <div class="tier-left green">1,240 spots left</div>
+          </div>
+          <div>
+            <div class="tier-price gold">Free</div>
+            <div class="glass tier-stepper txt-primary">
+              <div class="glass qbtn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><rect x="40" y="120" width="176" height="16" rx="4"/></svg></div>
+              <div class="qn">2</div>
+              <div class="glass qbtn gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass tier-card txt-primary">
+          <div class="tier-info">
+            <div class="tier-name">VIP Viewing Platform</div>
+            <div class="tier-desc txt-dim">Reserved seating, welcome drink, guide</div>
+            <div class="tier-left gold">86 spots left</div>
+          </div>
+          <div>
+            <div class="tier-price txt-primary">ETB 850</div>
+            <div class="glass qbtn txt-primary" style="width:26px; height:26px; margin-top:8px; margin-left:auto;"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="glass tier-card txt-primary" style="opacity:0.55;">
+          <div class="tier-info">
+            <div class="tier-name">Group Package (5 people) <span class="sold-out-badge">Sold out</span></div>
+            <div class="tier-desc txt-dim">Shared viewing area + shuttle service</div>
+          </div>
+          <div>
+            <div class="tier-price txt-faint">ETB 3,200</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass checkout-bar txt-primary">
+    <div class="co-info">
+      <div class="co-count txt-dim">2 tickets</div>
+      <div class="co-amt gold">Free</div>
+    </div>
+    <div class="co-cta">
+      Get Tickets
+      <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="24"><polyline points="96,48 176,128 96,208"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.tier-card:not([style*="opacity"])').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

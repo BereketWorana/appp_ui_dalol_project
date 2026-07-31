@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 09 — Manage Room Inventory & Pricing</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+  .rust{ color:#E08361; }
+  .stage.light .rust{ color:#C4633B; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 26px 34px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+  .top-row{ display:flex; align-items:center; justify-content:space-between; margin:20px 0 0; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .del-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .del-btn svg{ width:15px; height:15px; }
+
+  .hero-block{ margin:20px 0 20px; }
+  .step-tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; font-size:10.5px; font-weight:700; margin-bottom:16px; }
+  .step-tag .dot{ width:5px; height:5px; border-radius:50%; background:#E3A93F; }
+  h2.title{ font-family:'Fraunces'; font-style:italic; font-size:23px; font-weight:600; margin-bottom:8px; line-height:1.2; }
+  .desc{ font-size:13px; line-height:1.5; max-width:290px; }
+
+  .section-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; margin-top:22px; }
+  .section-label:first-of-type{ margin-top:0; }
+
+  .field-block{ margin-bottom:16px; }
+  .field-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+  .text-field{ display:flex; align-items:center; border-radius:16px; padding:15px 16px; }
+  .text-field input{ flex:1; background:none; border:none; outline:none; font-size:14px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .text-field input::placeholder{ color:inherit; opacity:0.35; font-weight:500; }
+
+  .two-col{ display:flex; gap:12px; }
+  .two-col .field-block{ flex:1; min-width:0; }
+
+  .stepper-field{ display:flex; align-items:center; justify-content:space-between; border-radius:16px; padding:11px 14px; }
+  .stepper-field .val{ font-family:'Fraunces'; font-size:17px; font-weight:700; }
+  .stepper-btn{ width:28px; height:28px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .stepper-btn svg{ width:12px; height:12px; }
+
+  .price-field{ display:flex; align-items:center; border-radius:16px; padding:15px 18px 15px 16px; gap:8px; }
+  .price-field .curr{ font-size:13px; font-weight:800; opacity:0.5; flex-shrink:0; }
+  .price-field input{ flex:1; min-width:0; background:none; border:none; outline:none; font-family:'Fraunces'; font-size:20px; font-weight:700; color:inherit; }
+  .price-field .per{ font-size:11px; font-weight:600; opacity:0.5; flex-shrink:0; white-space:nowrap; }
+
+  /* Weekend pricing toggle row */
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; border-radius:16px; padding:14px 16px; margin-bottom:16px; }
+  .toggle-copy .tt{ font-size:13px; font-weight:700; margin-bottom:2px; }
+  .toggle-copy .td{ font-size:11px; }
+  .switch{ width:40px; height:23px; border-radius:100px; position:relative; flex-shrink:0; }
+  .switch.on{ background:#E3A93F; }
+  .switch.off{ background:rgba(255,255,255,0.15); }
+  .stage.light .switch.off{ background:rgba(28,23,16,0.15); }
+  .switch .knob{ position:absolute; top:2.5px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; }
+  .switch.on .knob{ left:19px; }
+  .switch.off .knob{ left:2.5px; }
+
+  /* Availability calendar strip */
+  .cal-strip{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:6px; }
+  .cal-strip::-webkit-scrollbar{ display:none; }
+  .cal-day{ min-width:44px; border-radius:12px; padding:9px 4px; text-align:center; flex-shrink:0; }
+  .cal-day .dow{ font-size:9px; font-weight:700; opacity:0.5; margin-bottom:4px; }
+  .cal-day .dn{ font-family:'Fraunces'; font-size:15px; font-weight:700; margin-bottom:4px; }
+  .cal-day .dstate{ font-size:8px; font-weight:800; padding:2px 5px; border-radius:100px; }
+  .cal-day.today{ border:1.5px solid #E3A93F !important; }
+  .legend-row{ display:flex; gap:14px; margin-bottom:6px; }
+  .legend-item{ display:flex; align-items:center; gap:5px; font-size:10px; }
+  .legend-dot{ width:7px; height:7px; border-radius:50%; }
+
+  .inventory-summary{ display:flex; gap:10px; }
+  .summary-card{ flex:1; border-radius:16px; padding:14px; text-align:center; }
+  .summary-num{ font-family:'Fraunces'; font-size:22px; font-weight:700; margin-bottom:2px; }
+  .summary-label{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; }
+
+  .btn-row{ display:flex; gap:10px; margin-top:24px; margin-bottom:8px; }
+  .btn-outline{ flex:1; text-align:center; padding:15px; border-radius:100px; font-size:13.5px; font-weight:800; border:1.5px solid rgba(255,255,255,0.25); }
+  .stage.light .btn-outline{ border-color:rgba(28,23,16,0.2); }
+  .cta-glass{
+    flex:1.4; display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:15px; border-radius:100px;
+    background:rgba(227,169,63,0.88);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.4);
+    border-top-color:rgba(255,255,255,0.7);
+    box-shadow:0 10px 26px rgba(227,169,63,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    color:#15120E; font-weight:800; font-size:13.5px;
+  }
+  .cta-glass svg{ width:14px; height:14px; }
+</style>
+</head>
+<body>
+
+<h1>Screen 09 — Business: Manage Room Inventory &amp; Pricing</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="top-row">
+      <div class="glass back-btn txt-primary">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+      </div>
+      <div class="glass del-btn rust">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Z"/></svg>
+      </div>
+    </div>
+
+    <div class="hero-block">
+      <div class="glass step-tag txt-primary"><span class="dot"></span>Lucy Hotel Lalibela</div>
+      <h2 class="title txt-primary">Standard Room</h2>
+      <p class="desc txt-dim">Set how many rooms of this type you have, nightly price, and when they're bookable.</p>
+    </div>
+
+    <div class="section-label txt-faint">Room name</div>
+    <div class="field-block">
+      <div class="glass text-field txt-primary">
+        <input type="text" value="Standard Room">
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field-block">
+        <div class="field-label txt-faint">Sleeps</div>
+        <div class="glass stepper-field txt-primary">
+          <div class="glass stepper-btn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><rect x="40" y="120" width="176" height="16" rx="4"/></svg></div>
+          <span class="val">2</span>
+          <div class="glass stepper-btn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+        </div>
+      </div>
+      <div class="field-block">
+        <div class="field-label txt-faint">Rooms available</div>
+        <div class="glass stepper-field txt-primary">
+          <div class="glass stepper-btn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><rect x="40" y="120" width="176" height="16" rx="4"/></svg></div>
+          <span class="val">6</span>
+          <div class="glass stepper-btn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Nightly price</div>
+    <div class="field-block">
+      <div class="glass price-field txt-primary">
+        <span class="curr">ETB</span>
+        <input type="text" value="3,200">
+        <span class="per">/ night</span>
+      </div>
+    </div>
+
+    <div class="glass toggle-row txt-primary">
+      <div class="toggle-copy">
+        <div class="tt">Weekend pricing</div>
+        <div class="td txt-dim">Charge a different rate Fri–Sat</div>
+      </div>
+      <div class="switch on"><div class="knob"></div></div>
+    </div>
+
+    <div class="field-block" id="weekendPriceBlock">
+      <div class="field-label txt-faint">Weekend nightly price</div>
+      <div class="glass price-field txt-primary">
+        <span class="curr">ETB</span>
+        <input type="text" value="3,800">
+        <span class="per">/ night</span>
+      </div>
+    </div>
+
+    <div class="section-label txt-faint">Availability — next 7 days</div>
+    <div class="legend-row">
+      <div class="legend-item txt-dim"><div class="legend-dot" style="background:#6FC29B;"></div>Open</div>
+      <div class="legend-item txt-dim"><div class="legend-dot" style="background:#E3A93F;"></div>Low stock</div>
+      <div class="legend-item txt-dim"><div class="legend-dot" style="background:#E08361;"></div>Blocked</div>
+    </div>
+    <div class="cal-strip">
+      <div class="glass cal-day txt-primary today"><div class="dow txt-faint">Fri</div><div class="dn">24</div><div class="dstate" style="background:rgba(111,194,155,0.2); color:#6FC29B;">4 left</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Sat</div><div class="dn">25</div><div class="dstate" style="background:rgba(227,169,63,0.2); color:#E3A93F;">1 left</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Sun</div><div class="dn">26</div><div class="dstate" style="background:rgba(111,194,155,0.2); color:#6FC29B;">5 left</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Mon</div><div class="dn">27</div><div class="dstate" style="background:rgba(111,194,155,0.2); color:#6FC29B;">6 left</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Tue</div><div class="dn">28</div><div class="dstate rust" style="background:rgba(224,131,97,0.2);">Blocked</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Wed</div><div class="dn">29</div><div class="dstate" style="background:rgba(111,194,155,0.2); color:#6FC29B;">6 left</div></div>
+      <div class="glass cal-day txt-primary"><div class="dow txt-faint">Thu</div><div class="dn">30</div><div class="dstate" style="background:rgba(111,194,155,0.2); color:#6FC29B;">6 left</div></div>
+    </div>
+    <div class="photo-hint txt-faint" style="margin-bottom:18px;">Tap a day to block it for maintenance or private use.</div>
+
+    <div class="section-label txt-faint">This month at a glance</div>
+    <div class="inventory-summary">
+      <div class="glass summary-card txt-primary">
+        <div class="summary-num gold">82%</div>
+        <div class="summary-label txt-faint">Occupancy</div>
+      </div>
+      <div class="glass summary-card txt-primary">
+        <div class="summary-num">27</div>
+        <div class="summary-label txt-faint">Nights booked</div>
+      </div>
+      <div class="glass summary-card txt-primary">
+        <div class="summary-num green">86.4K</div>
+        <div class="summary-label txt-faint">ETB earned</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <div class="glass btn-outline txt-primary">Cancel</div>
+      <div class="cta-glass">
+        Save Changes
+        <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="24"><polyline points="216,72 104,184 40,120"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  const weekendToggle = document.querySelector('.switch');
+  const weekendBlock = document.getElementById('weekendPriceBlock');
+  weekendToggle.addEventListener('click', () => {
+    weekendToggle.classList.toggle('on');
+    weekendToggle.classList.toggle('off');
+    weekendBlock.style.display = weekendToggle.classList.contains('on') ? 'block' : 'none';
+  });
+
+  document.querySelectorAll('.stepper-field').forEach(field => {
+    const valEl = field.querySelector('.val');
+    const [minus, plus] = field.querySelectorAll('.stepper-btn');
+    minus.addEventListener('click', () => { let v = parseInt(valEl.textContent); if (v > 1) valEl.textContent = v - 1; });
+    plus.addEventListener('click', () => { valEl.textContent = parseInt(valEl.textContent) + 1; });
+  });
+
+  document.querySelectorAll('.cal-day').forEach(day => {
+    day.addEventListener('click', () => {
+      const state = day.querySelector('.dstate');
+      const isBlocked = state.textContent.trim() === 'Blocked';
+      if (isBlocked){
+        state.textContent = '6 left';
+        state.style.background = 'rgba(111,194,155,0.2)';
+        state.style.color = '#6FC29B';
+        state.classList.remove('rust');
+      } else {
+        state.textContent = 'Blocked';
+        state.style.background = 'rgba(224,131,97,0.2)';
+        state.classList.add('rust');
+        state.style.color = '';
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

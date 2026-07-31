@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 11 — Hotel Detail</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:14px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+  .tab-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .tab-btn{ padding:8px 14px; border-radius:100px; font-size:11.5px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .tab-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .scroll-area{ position:relative; z-index:2; height:100%; overflow-y:auto; padding-bottom:96px; }
+  .scroll-area::-webkit-scrollbar{ display:none; }
+
+  /* Gallery */
+  .gallery{ position:relative; height:260px; }
+  .gallery-main{ width:100%; height:100%; background:linear-gradient(135deg,#4a3320,#2a1d12); }
+  .gallery-top{ position:absolute; top:16px; left:22px; right:22px; display:flex; justify-content:space-between; z-index:5; }
+  .icon-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .icon-btn svg{ width:15px; height:15px; }
+  .top-right{ display:flex; gap:8px; }
+  .gallery-counter{ position:absolute; bottom:14px; right:22px; font-size:10.5px; font-weight:700; padding:5px 11px; border-radius:100px; z-index:5; display:flex; align-items:center; gap:5px; }
+  .gallery-counter svg{ width:11px; height:11px; }
+  .gallery-dots{ position:absolute; bottom:16px; left:22px; display:flex; gap:5px; z-index:5; }
+  .gallery-dots span{ width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,0.4); }
+  .gallery-dots span.on{ background:#E3A93F; width:14px; border-radius:100px; }
+
+  .sheet{ position:relative; z-index:2; margin-top:-22px; border-radius:28px 28px 0 0; padding:22px 22px 0; }
+  .drag-handle{ width:36px; height:4px; border-radius:100px; background:rgba(255,255,255,0.2); margin:0 auto 16px; }
+  .stage.light .drag-handle{ background:rgba(28,23,16,0.18); }
+
+  .title-row{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+  .hotel-name{ font-family:'Fraunces'; font-style:italic; font-size:23px; font-weight:600; }
+  .verified-pill{ display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:800; padding:4px 9px; border-radius:100px; margin-top:4px; }
+  .verified-pill svg{ width:10px; height:10px; }
+  .rating-block{ text-align:right; flex-shrink:0; margin-left:10px; }
+  .rating-num{ font-family:'Fraunces'; font-size:20px; font-weight:700; }
+  .rating-sub{ font-size:10px; }
+
+  .loc-row{ display:flex; align-items:center; gap:6px; margin-bottom:18px; }
+  .loc-row svg{ width:13px; height:13px; opacity:0.5; }
+  .loc-row span{ font-size:12px; text-decoration:underline; }
+
+  .stat-row{ display:flex; gap:8px; margin-bottom:22px; }
+  .stat-card{ flex:1; border-radius:16px; padding:12px; text-align:center; }
+  .stat-card svg{ width:16px; height:16px; margin-bottom:6px; }
+  .stat-card .sv{ font-size:11px; font-weight:700; }
+
+  .section{ margin-bottom:22px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .section-title{ font-family:'Fraunces'; font-size:16.5px; font-weight:600; }
+  .see-all{ font-size:11.5px; font-weight:700; }
+
+  .about-text{ font-size:13px; line-height:1.6; }
+  .about-text .more{ font-weight:700; text-decoration:underline; }
+
+  .amenity-full-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .amenity-full{ display:flex; align-items:center; gap:9px; font-size:12px; }
+  .amenity-full svg{ width:16px; height:16px; opacity:0.7; flex-shrink:0; }
+
+  /* Room cards */
+  .room-card{ border-radius:18px; padding:14px; margin-bottom:12px; display:flex; gap:12px; }
+  .room-thumb{ width:76px; height:76px; border-radius:12px; flex-shrink:0; background:linear-gradient(135deg,#3a3f2e,#1a1d14); }
+  .room-info{ flex:1; }
+  .room-name{ font-size:13.5px; font-weight:700; margin-bottom:2px; }
+  .room-meta{ font-size:11px; margin-bottom:8px; }
+  .room-bottom{ display:flex; justify-content:space-between; align-items:flex-end; }
+  .room-price{ font-family:'Fraunces'; font-size:16px; font-weight:700; }
+  .room-price .per{ font-size:10px; font-weight:500; opacity:0.6; }
+  .room-select{ font-size:11px; font-weight:800; padding:7px 13px; border-radius:100px; }
+
+  /* Reviews */
+  .review-summary{ display:flex; gap:16px; margin-bottom:16px; align-items:center; }
+  .review-big{ text-align:center; }
+  .review-big .num{ font-family:'Fraunces'; font-size:38px; font-weight:700; line-height:1; }
+  .review-big .stars{ display:flex; gap:2px; margin:6px 0; }
+  .review-big .stars svg{ width:11px; height:11px; }
+  .review-big .count{ font-size:10.5px; }
+  .review-bars{ flex:1; display:flex; flex-direction:column; gap:5px; }
+  .bar-row{ display:flex; align-items:center; gap:6px; }
+  .bar-row span{ font-size:9.5px; width:8px; }
+  .bar-track{ flex:1; height:5px; border-radius:100px; background:rgba(255,255,255,0.1); overflow:hidden; }
+  .stage.light .bar-track{ background:rgba(28,23,16,0.1); }
+  .bar-fill{ height:100%; background:#E3A93F; border-radius:100px; }
+
+  .review-card{ border-radius:16px; padding:14px; margin-bottom:10px; }
+  .review-top{ display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+  .review-avatar{ width:32px; height:32px; border-radius:50%; background:linear-gradient(145deg,#E3A93F,#c47f2a); display:flex; align-items:center; justify-content:center; font-family:'Fraunces'; font-size:12px; font-weight:700; color:#15120E; flex-shrink:0; }
+  .review-name{ font-size:12px; font-weight:700; }
+  .review-date{ font-size:10px; }
+  .review-stars{ display:flex; gap:1px; margin-left:auto; }
+  .review-stars svg{ width:10px; height:10px; }
+  .review-text{ font-size:12px; line-height:1.5; }
+
+  /* Sticky book bar */
+  .book-bar{ position:absolute; bottom:0; left:0; right:0; z-index:10; padding:16px 22px 22px; display:flex; align-items:center; gap:12px; border-radius:26px 26px 0 0; }
+  .book-price{ flex:1; }
+  .book-price .bp-amt{ font-family:'Fraunces'; font-size:19px; font-weight:700; }
+  .book-price .bp-sub{ font-size:10px; }
+  .book-cta{ display:flex; align-items:center; gap:6px; padding:14px 22px; border-radius:100px;
+    background:rgba(227,169,63,0.9); color:#15120E; font-weight:800; font-size:13.5px;
+    box-shadow:0 10px 24px rgba(227,169,63,0.35); }
+  .book-cta svg{ width:13px; height:13px; }
+</style>
+</head>
+<body>
+
+<h1>Screen 11 — Hotel Detail</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+
+  <div class="scroll-area">
+    <div class="gallery">
+      <div class="gallery-main"></div>
+      <div class="gallery-top">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="top-right">
+          <div class="glass icon-btn txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16"><circle cx="176" cy="60" r="28"/><circle cx="80" cy="128" r="28"/><circle cx="176" cy="196" r="28"/><line x1="103" y1="114" x2="153" y2="74"/><line x1="103" y1="142" x2="153" y2="182"/></svg></div>
+          <div class="glass icon-btn gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg></div>
+        </div>
+      </div>
+      <div class="gallery-counter glass txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg>1/12</div>
+      <div class="gallery-dots"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="glass sheet txt-primary">
+      <div class="drag-handle"></div>
+
+      <div class="title-row">
+        <div>
+          <div class="hotel-name">Lucy Hotel Lalibela</div>
+          <div class="verified-pill gold" style="background:rgba(227,169,63,0.16);">
+            <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,24l14,14 20,-6 10,18 20,4 -2,20 16,12 -10,18 6,20 -18,10 -4,20 -20,-2 -12,16 -18,-10 -20,6 -10,-18 -20,-4 2,-20 -16,-12 10,-18 -6,-20 18,-10 4,-20 20,2Z"/></svg>
+            Verified business
+          </div>
+        </div>
+        <div class="rating-block">
+          <div class="rating-num gold">4.8</div>
+          <div class="rating-sub txt-dim">241 reviews</div>
+        </div>
+      </div>
+
+      <div class="loc-row txt-dim">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg>
+        <span>Sq. Kidus Giyorgis Rd, Lalibela · 1.2 km from rock churches</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="glass stat-card txt-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E3A93F" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          <div class="sv">Free cancel</div>
+        </div>
+        <div class="glass stat-card txt-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E3A93F" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="sv">Instant confirm</div>
+        </div>
+        <div class="glass stat-card txt-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E3A93F" stroke-width="2"><path d="M12 2 3 6v6c0 5.5 3.8 9.7 9 11 5.2-1.3 9-5.5 9-11V6l-9-4Z"/></svg>
+          <div class="sv">KYC verified</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-title">About</div></div>
+        <div class="about-text txt-dim">A boutique hotel steps from the rock-hewn churches, with rooftop views over the escarpment and traditional Ethiopian breakfast included. <span class="gold more">Read more</span></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Amenities</div>
+          <div class="see-all gold">See all 14</div>
+        </div>
+        <div class="amenity-full-grid txt-dim">
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16"><path d="M32,120a136,136,0,0,1,192,0 M68,156a88,88,0,0,1,120,0"/></svg>Free WiFi</div>
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14"><rect x="32" y="72" width="192" height="120" rx="10"/></svg>Free parking</div>
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14"><path d="M32,152 a96,64 0 0,1 192,0 M16,184 h224"/></svg>Breakfast included</div>
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14"><circle cx="128" cy="88" r="24"/><path d="M40,208 a88,64 0 0,1 176,0"/></svg>Rooftop pool</div>
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14"><rect x="40" y="88" width="176" height="112" rx="14"/></svg>Air conditioning</div>
+          <div class="amenity-full"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="14"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg>Pet friendly</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Choose a room</div>
+        </div>
+        <div class="glass room-card txt-primary">
+          <div class="room-thumb"></div>
+          <div class="room-info">
+            <div class="room-name">Standard Room</div>
+            <div class="room-meta txt-dim">Sleeps 2 · 6 rooms left</div>
+            <div class="room-bottom">
+              <div class="room-price">ETB 3,200<span class="per"> /night</span></div>
+              <div class="glass room-select gold">Select</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass room-card txt-primary">
+          <div class="room-thumb" style="background:linear-gradient(135deg,#4a3320,#2a1d12);"></div>
+          <div class="room-info">
+            <div class="room-name">Deluxe Rooftop Suite</div>
+            <div class="room-meta txt-dim">Sleeps 2 · 3 rooms left</div>
+            <div class="room-bottom">
+              <div class="room-price">ETB 5,600<span class="per"> /night</span></div>
+              <div class="glass room-select gold">Select</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-title">Reviews</div><div class="see-all gold">See all 241</div></div>
+        <div class="review-summary">
+          <div class="review-big">
+            <div class="num gold">4.8</div>
+            <div class="stars">
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+            </div>
+            <div class="count txt-faint">241 reviews</div>
+          </div>
+          <div class="review-bars txt-faint">
+            <div class="bar-row"><span>5</span><div class="bar-track"><div class="bar-fill" style="width:78%;"></div></div></div>
+            <div class="bar-row"><span>4</span><div class="bar-track"><div class="bar-fill" style="width:15%;"></div></div></div>
+            <div class="bar-row"><span>3</span><div class="bar-track"><div class="bar-fill" style="width:4%;"></div></div></div>
+            <div class="bar-row"><span>2</span><div class="bar-track"><div class="bar-fill" style="width:2%;"></div></div></div>
+            <div class="bar-row"><span>1</span><div class="bar-track"><div class="bar-fill" style="width:1%;"></div></div></div>
+          </div>
+        </div>
+
+        <div class="glass review-card txt-primary">
+          <div class="review-top">
+            <div class="review-avatar">HM</div>
+            <div>
+              <div class="review-name">Helen M.</div>
+              <div class="review-date txt-faint">2 weeks ago</div>
+            </div>
+            <div class="review-stars">
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+            </div>
+          </div>
+          <div class="review-text txt-dim">Stunning rooftop view over the valley — staff arranged our church tour guide and breakfast was generous every morning.</div>
+        </div>
+
+        <div class="glass review-card txt-primary">
+          <div class="review-top">
+            <div class="review-avatar">DT</div>
+            <div>
+              <div class="review-name">Dawit T.</div>
+              <div class="review-date txt-faint">1 month ago</div>
+            </div>
+            <div class="review-stars">
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg>
+            </div>
+          </div>
+          <div class="review-text txt-dim">Great location, a bit of noise from the street in the early morning but the rooftop breakfast makes up for it.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="glass book-bar txt-primary">
+    <div class="book-price">
+      <div class="bp-amt gold">ETB 3,200<span class="bp-sub txt-dim"> /night</span></div>
+      <div class="bp-sub txt-faint">Free cancellation until Sep 11</div>
+    </div>
+    <div class="book-cta">
+      Book Now
+      <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="24"><polyline points="96,48 176,128 96,208"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+</script>
+
+</body>
+</html>

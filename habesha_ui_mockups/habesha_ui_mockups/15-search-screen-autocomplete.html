@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Search (Autocomplete)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 24px 30px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  .top-row{ display:flex; align-items:center; gap:10px; margin:20px 0 18px; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .search-field{ flex:1; display:flex; align-items:center; gap:9px; padding:12px 14px; border-radius:100px; }
+  .search-field svg{ width:15px; height:15px; opacity:0.5; flex-shrink:0; }
+  .search-field input{ flex:1; min-width:0; background:none; border:none; outline:none; font-size:13.5px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .search-field input::placeholder{ color:inherit; opacity:0.4; font-weight:500; }
+  .clear-btn{ width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; opacity:0.5; }
+  .clear-btn svg{ width:9px; height:9px; }
+  .cancel-txt{ font-size:13px; font-weight:700; flex-shrink:0; }
+
+  .section-label{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; margin-top:20px; display:flex; justify-content:space-between; }
+  .section-label:first-of-type{ margin-top:0; }
+  .clear-all{ font-size:10.5px; font-weight:700; text-transform:none; letter-spacing:0; }
+
+  /* Recent searches */
+  .recent-row{ display:flex; align-items:center; gap:12px; padding:11px 2px; }
+  .recent-row svg.hist{ width:15px; height:15px; opacity:0.45; flex-shrink:0; }
+  .recent-row span{ flex:1; font-size:13px; font-weight:600; }
+  .recent-row .rm{ width:22px; height:22px; opacity:0.4; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+  .recent-row .rm svg{ width:10px; height:10px; }
+
+  /* Trending chips */
+  .trend-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .trend-chip{ display:flex; align-items:center; gap:6px; padding:9px 13px; border-radius:100px; font-size:12px; font-weight:700; }
+  .trend-chip svg{ width:12px; height:12px; }
+
+  /* Category quick-access */
+  .cat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .cat-item{ display:flex; flex-direction:column; align-items:center; gap:7px; }
+  .cat-icon{ width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; }
+  .cat-icon svg{ width:22px; height:22px; }
+  .cat-item span{ font-size:10px; font-weight:700; text-align:center; }
+
+  /* --- Autocomplete overlay (shown while typing) --- */
+  #autocompletePanel{ display:none; }
+  .ac-row{ display:flex; align-items:center; gap:12px; padding:12px 2px; }
+  .ac-icon{ width:36px; height:36px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:rgba(227,169,63,0.14); }
+  .ac-icon svg{ width:17px; height:17px; }
+  .ac-copy{ flex:1; min-width:0; }
+  .ac-name{ font-size:13px; font-weight:700; margin-bottom:1px; }
+  .ac-name b{ color:#E3A93F; }
+  .ac-sub{ font-size:10.5px; }
+  .ac-type-tag{ font-size:9px; font-weight:800; padding:3px 8px; border-radius:100px; flex-shrink:0; text-transform:uppercase; letter-spacing:0.03em; }
+  .ac-arrow{ width:24px; height:24px; opacity:0.35; flex-shrink:0; }
+  .ac-arrow svg{ width:10px; height:10px; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Search (with Autocomplete)</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-view="empty">Empty state</div>
+  <div class="mode-btn" data-view="typing">Typing — autocomplete</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="top-row">
+      <div class="glass back-btn txt-primary">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+      </div>
+      <div class="glass search-field txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M228.24,214.34l-46.9-46.9a91.36,91.36,0,1,0-13.9,13.9l46.9,46.9a10,10,0,0,0,13.9-13.9ZM43,112a69,69,0,1,1,69,69A69.07,69.07,0,0,1,43,112Z"/></svg>
+        <input type="text" id="searchInput" placeholder="Search hotels, restaurants, events...">
+      </div>
+    </div>
+
+    <!-- EMPTY STATE: recent + trending + categories -->
+    <div id="emptyPanel">
+      <div class="section-label txt-faint">Recent searches <span class="clear-all gold">Clear all</span></div>
+      <div class="recent-row txt-primary">
+        <svg class="hist" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,0,0,32,80V56a8,8,0,0,0-16,0V96a8,8,0,0,0,8,8H64a8,8,0,0,0,0-16H45.4A88.1,88.1,0,1,1,40,128a8,8,0,0,0-16,0A104,104,0,1,0,128,24Zm4,48a8,8,0,0,0-8,8v48a8,8,0,0,0,3.4,6.5l32,24a8,8,0,1,0,9.6-12.8L136,120.2V80A8,8,0,0,0,132,72Z"/></svg>
+        <span>Lalibela hotels</span>
+        <div class="rm txt-faint"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M205.7,194.3a8,8,0,1,1-11.4,11.4L128,139.3,61.7,205.7a8,8,0,0,1-11.4-11.4L116.7,128,50.3,61.7A8,8,0,0,1,61.7,50.3L128,116.7l66.3-66.4a8,8,0,0,1,11.4,11.4L139.3,128Z"/></svg></div>
+      </div>
+      <div class="recent-row txt-primary">
+        <svg class="hist" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,0,0,32,80V56a8,8,0,0,0-16,0V96a8,8,0,0,0,8,8H64a8,8,0,0,0,0-16H45.4A88.1,88.1,0,1,1,40,128a8,8,0,0,0-16,0A104,104,0,1,0,128,24Zm4,48a8,8,0,0,0-8,8v48a8,8,0,0,0,3.4,6.5l32,24a8,8,0,1,0,9.6-12.8L136,120.2V80A8,8,0,0,0,132,72Z"/></svg>
+        <span>Roha Cliff Resort</span>
+        <div class="rm txt-faint"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M205.7,194.3a8,8,0,1,1-11.4,11.4L128,139.3,61.7,205.7a8,8,0,0,1-11.4-11.4L116.7,128,50.3,61.7A8,8,0,0,1,61.7,50.3L128,116.7l66.3-66.4a8,8,0,0,1,11.4,11.4L139.3,128Z"/></svg></div>
+      </div>
+      <div class="recent-row txt-primary">
+        <svg class="hist" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,0,0,32,80V56a8,8,0,0,0-16,0V96a8,8,0,0,0,8,8H64a8,8,0,0,0,0-16H45.4A88.1,88.1,0,1,1,40,128a8,8,0,0,0-16,0A104,104,0,1,0,128,24Zm4,48a8,8,0,0,0-8,8v48a8,8,0,0,0,3.4,6.5l32,24a8,8,0,1,0,9.6-12.8L136,120.2V80A8,8,0,0,0,132,72Z"/></svg>
+        <span>Addis Ababa restaurants</span>
+        <div class="rm txt-faint"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M205.7,194.3a8,8,0,1,1-11.4,11.4L128,139.3,61.7,205.7a8,8,0,0,1-11.4-11.4L116.7,128,50.3,61.7A8,8,0,0,1,61.7,50.3L128,116.7l66.3-66.4a8,8,0,0,1,11.4,11.4L139.3,128Z"/></svg></div>
+      </div>
+
+      <div class="section-label txt-faint">Trending in Ethiopia</div>
+      <div class="trend-grid">
+        <div class="glass trend-chip txt-primary"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M176,16c-23.7,32-51.4,52.5-80,64C57.3,94.3,32,124.9,32,160a96,96,0,0,0,192,0C224,88,176,16,176,16Z"/></svg>Timkat festival</div>
+        <div class="glass trend-chip txt-primary"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M176,16c-23.7,32-51.4,52.5-80,64C57.3,94.3,32,124.9,32,160a96,96,0,0,0,192,0C224,88,176,16,176,16Z"/></svg>Simien Mountains tours</div>
+        <div class="glass trend-chip txt-primary"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M176,16c-23.7,32-51.4,52.5-80,64C57.3,94.3,32,124.9,32,160a96,96,0,0,0,192,0C224,88,176,16,176,16Z"/></svg>Gonder hotels</div>
+        <div class="glass trend-chip txt-primary"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M176,16c-23.7,32-51.4,52.5-80,64C57.3,94.3,32,124.9,32,160a96,96,0,0,0,192,0C224,88,176,16,176,16Z"/></svg>Coffee ceremony</div>
+      </div>
+
+      <div class="section-label txt-faint">Browse by category</div>
+      <div class="cat-grid">
+        <div class="cat-item">
+          <div class="glass cat-icon txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M32,216 v-96 l96,-64 96,64 v96"/><rect x="96" y="152" width="64" height="64"/></svg></div>
+          <span class="txt-dim">Hotels</span>
+        </div>
+        <div class="cat-item">
+          <div class="glass cat-icon txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M64,96 v128 M64,96 a24,24 0 0,1 48,0 v40 a24,24 0 0,1 -48,0 M176,224 V32 a48,48 0 0,0 -48,48 v48 h48"/></svg></div>
+          <span class="txt-dim">Restaurants</span>
+        </div>
+        <div class="cat-item">
+          <div class="glass cat-icon txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><rect x="32" y="64" width="160" height="128" rx="14"/><path d="M192,104 l32,-24 v96 l-32,-24Z"/></svg></div>
+          <span class="txt-dim">Events</span>
+        </div>
+        <div class="cat-item">
+          <div class="glass cat-icon txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><path d="M32,144 L120,56 a24,24 0 0,1 34,34 L96,148 M32,144 l24,64 40,-24 M32,144 l64,24"/></svg></div>
+          <span class="txt-dim">Flights</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTOCOMPLETE STATE: shown while typing -->
+    <div id="autocompletePanel">
+      <div class="section-label txt-faint">Suggestions</div>
+
+      <div class="ac-row">
+        <div class="ac-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M32,216 v-96 l96,-64 96,64 v96"/><rect x="96" y="152" width="64" height="64"/></svg></div>
+        <div class="ac-copy txt-primary">
+          <div class="ac-name"><b>La</b>libela — city</div>
+          <div class="ac-sub txt-dim">24 hotels · Amhara Region</div>
+        </div>
+        <div class="ac-type-tag gold" style="background:rgba(227,169,63,0.16);">Place</div>
+      </div>
+
+      <div class="ac-row">
+        <div class="ac-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M32,216 v-96 l96,-64 96,64 v96"/><rect x="96" y="152" width="64" height="64"/></svg></div>
+        <div class="ac-copy txt-primary">
+          <div class="ac-name">Lucy Hotel <b>La</b>libela</div>
+          <div class="ac-sub txt-dim">4.8 ★ · ETB 3,200/night</div>
+        </div>
+        <div class="ac-type-tag" style="background:rgba(111,194,155,0.16); color:#6FC29B;">Hotel</div>
+      </div>
+
+      <div class="ac-row">
+        <div class="ac-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><rect x="32" y="64" width="160" height="128" rx="14"/><path d="M192,104 l32,-24 v96 l-32,-24Z"/></svg></div>
+        <div class="ac-copy txt-primary">
+          <div class="ac-name"><b>La</b>libela Rock Church Tour</div>
+          <div class="ac-sub txt-dim">Event · Sep 14, 8:00 AM</div>
+        </div>
+        <div class="ac-type-tag" style="background:rgba(120,110,220,0.18); color:#a89bf0;">Event</div>
+      </div>
+
+      <div class="ac-row">
+        <div class="ac-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><circle cx="128" cy="96" r="64"/><path d="M40,224 c0,-48 40,-80 88,-80 s88,32 88,80"/></svg></div>
+        <div class="ac-copy txt-primary">
+          <div class="ac-name">@<b>la</b>libela.guide</div>
+          <div class="ac-sub txt-dim">Creator · 12.4K followers</div>
+        </div>
+        <div class="ac-type-tag" style="background:rgba(227,169,63,0.16); color:#E3A93F;">Creator</div>
+      </div>
+
+      <div class="section-label txt-faint">Search for "Lalibela" in</div>
+      <div class="trend-grid">
+        <div class="glass trend-chip txt-primary">Hotels</div>
+        <div class="glass trend-chip txt-primary">Restaurants</div>
+        <div class="glass trend-chip txt-primary">Events</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-toggle').forEach(group => {
+    if (group.querySelector('[data-mode]')) {
+      group.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+        });
+      });
+    }
+    if (group.querySelector('[data-view]')) {
+      group.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          group.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const typing = btn.dataset.view === 'typing';
+          document.getElementById('emptyPanel').style.display = typing ? 'none' : 'block';
+          document.getElementById('autocompletePanel').style.display = typing ? 'block' : 'none';
+          document.getElementById('searchInput').value = typing ? 'La' : '';
+        });
+      });
+    }
+  });
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const typing = e.target.value.length > 0;
+    document.getElementById('emptyPanel').style.display = typing ? 'none' : 'block';
+    document.getElementById('autocompletePanel').style.display = typing ? 'block' : 'none';
+  });
+
+  document.querySelectorAll('.rm').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); btn.closest('.recent-row').remove(); });
+  });
+</script>
+
+</body>
+</html>

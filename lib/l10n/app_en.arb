@@ -1,0 +1,29 @@
+{
+  "@@locale": "en",
+  "appName": "Ethiopian Airlines",
+  "@appName": {
+    "description": "Full product name"
+  },
+  "appNameLine1": "Ethiopian",
+  "appNameLine2": "Airlines",
+  "tagline": "The New Spirit of Africa",
+  "@tagline": {
+    "description": "Splash and brand tagline"
+  },
+  "phoneStepTag": "Step 1 of 2",
+  "phoneTitle": "What's your number?",
+  "phoneDescription": "We'll text you a verification code — this keeps your bookings and account secure.",
+  "phoneFieldLabel": "Phone number",
+  "phonePlaceholder": "9XX XXX XXX",
+  "phoneHint": "Enter without the leading 0 — we've added the country code.",
+  "phoneCta": "Send Verification Code",
+  "phoneOrContinue": "OR CONTINUE WITH",
+  "phoneGoogle": "Google",
+  "phoneFacebook": "Facebook",
+  "phoneNoAccount": "Don't have an account?",
+  "phoneSignUp": "Sign up",
+  "phoneTermsPrefix": "By continuing, you agree to our ",
+  "phoneTerms": "Terms of Service",
+  "phoneTermsAnd": " and ",
+  "phonePrivacy": "Privacy Policy"
+}

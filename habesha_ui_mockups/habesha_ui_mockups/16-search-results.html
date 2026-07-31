@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Search Results</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 22px 30px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  .top-row{ display:flex; align-items:center; gap:10px; margin:20px 0 16px; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .search-field{ flex:1; display:flex; align-items:center; gap:9px; padding:12px 14px; border-radius:100px; }
+  .search-field svg{ width:14px; height:14px; opacity:0.5; flex-shrink:0; }
+  .search-field span{ flex:1; font-size:13.5px; font-weight:700; }
+  .filter-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .filter-btn svg{ width:15px; height:15px; }
+
+  /* Entity type tabs */
+  .type-tabs{ display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; padding-bottom:2px; }
+  .type-tabs::-webkit-scrollbar{ display:none; }
+  .type-tab{ display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:100px; font-size:12px; font-weight:700; white-space:nowrap; flex-shrink:0; }
+  .type-tab.selected{ background:#E3A93F !important; color:#15120E !important; border-color:transparent !important; }
+  .type-tab .count{ opacity:0.65; font-weight:600; }
+  .type-tab.selected .count{ opacity:0.8; }
+
+  .section{ margin-bottom:22px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .section-title{ font-family:'Fraunces'; font-size:15.5px; font-weight:600; }
+  .see-all{ font-size:11.5px; font-weight:700; }
+
+  /* Hotel result rows (compact) */
+  .result-row{ display:flex; gap:12px; border-radius:18px; padding:12px; margin-bottom:10px; }
+  .result-thumb{ width:70px; height:70px; border-radius:12px; flex-shrink:0; background:linear-gradient(135deg,#4a3320,#2a1d12); }
+  .result-info{ flex:1; min-width:0; }
+  .result-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:6px; }
+  .result-name{ font-size:13px; font-weight:700; }
+  .result-rating{ display:flex; align-items:center; gap:3px; flex-shrink:0; }
+  .result-rating svg{ width:10px; height:10px; }
+  .result-rating span{ font-size:11px; font-weight:800; }
+  .result-sub{ font-size:11px; margin:4px 0 6px; }
+  .result-price{ font-size:12.5px; font-weight:700; }
+  .result-price .per{ font-size:10px; font-weight:500; opacity:0.6; }
+
+  /* Event result row */
+  .event-date-box{ width:52px; height:58px; border-radius:12px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .event-date-box .mon{ font-size:9px; font-weight:800; text-transform:uppercase; }
+  .event-date-box .day{ font-family:'Fraunces'; font-size:19px; font-weight:700; }
+
+  /* Creator result row */
+  .creator-avatar{ width:52px; height:52px; border-radius:50%; flex-shrink:0; background:linear-gradient(145deg,#E3A93F,#c47f2a); display:flex; align-items:center; justify-content:center; font-family:'Fraunces'; font-size:17px; font-weight:700; color:#15120E; }
+  .follow-mini{ font-size:10.5px; font-weight:800; padding:6px 13px; border-radius:100px; flex-shrink:0; align-self:center; }
+
+  /* Video result thumb (2-col grid) */
+  .video-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .video-tile{ aspect-ratio:9/14; border-radius:14px; position:relative; overflow:hidden; background:linear-gradient(135deg,#3a3f2e,#1a1d14); }
+  .video-tile .vv{ position:absolute; bottom:6px; left:6px; display:flex; align-items:center; gap:3px; font-size:9px; font-weight:800; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.5); }
+  .video-tile .vv svg{ width:9px; height:9px; }
+
+  .results-count{ font-size:12px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Search Results (cross-entity)</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="top-row">
+      <div class="glass back-btn txt-primary">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+      </div>
+      <div class="glass search-field txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M228.24,214.34l-46.9-46.9a91.36,91.36,0,1,0-13.9,13.9l46.9,46.9a10,10,0,0,0,13.9-13.9ZM43,112a69,69,0,1,1,69,69A69.07,69.07,0,0,1,43,112Z"/></svg>
+        <span>Lalibela</span>
+      </div>
+      <div class="glass filter-btn txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,72H166.7a44,44,0,0,0-77.4,0H32a8,8,0,0,0,0,16H89.3a44,44,0,0,0,77.4,0H224a8,8,0,0,0,0-16Zm-96,44a28,28,0,1,1,28-28A28,28,0,0,1,128,116ZM224,168H166.7a44,44,0,0,0-77.4,0H32a8,8,0,0,0,0,16H89.3a44,44,0,0,0,77.4,0H224a8,8,0,0,0,0-16Z"/></svg>
+      </div>
+    </div>
+
+    <div class="type-tabs">
+      <div class="glass type-tab selected txt-primary">All <span class="count">62</span></div>
+      <div class="glass type-tab txt-primary">Hotels <span class="count">24</span></div>
+      <div class="glass type-tab txt-primary">Restaurants <span class="count">12</span></div>
+      <div class="glass type-tab txt-primary">Events <span class="count">6</span></div>
+      <div class="glass type-tab txt-primary">Videos <span class="count">18</span></div>
+      <div class="glass type-tab txt-primary">Creators <span class="count">2</span></div>
+    </div>
+
+    <div class="results-count txt-dim">62 results for "Lalibela"</div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">Hotels</div>
+        <div class="see-all gold">See all 24</div>
+      </div>
+
+      <div class="glass result-row txt-primary">
+        <div class="result-thumb"></div>
+        <div class="result-info">
+          <div class="result-top">
+            <div class="result-name">Lucy Hotel Lalibela</div>
+            <div class="result-rating"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg><span class="gold">4.8</span></div>
+          </div>
+          <div class="result-sub txt-dim">1.2 km from rock churches · Verified</div>
+          <div class="result-price txt-primary">ETB 3,200<span class="per txt-dim"> /night</span></div>
+        </div>
+      </div>
+
+      <div class="glass result-row txt-primary">
+        <div class="result-thumb" style="background:linear-gradient(135deg,#3a3f2e,#1a1d14);"></div>
+        <div class="result-info">
+          <div class="result-top">
+            <div class="result-name">Roha Cliff Resort</div>
+            <div class="result-rating"><svg viewBox="0 0 256 256" fill="#E3A93F"><path d="M239.2,97.4a16.4,16.4,0,0,0-13.3-11.2l-64.6-9.4L132.9,18a16.3,16.3,0,0,0-29.8,0L74.7,76.8,10.1,86.2A16.4,16.4,0,0,0,1,113.8L47.9,159.6,36.9,224a16.3,16.3,0,0,0,23.7,17.2L128,208.4l67.4,32.8A16.3,16.3,0,0,0,219.1,224L208.1,159.6,255,113.8A16.4,16.4,0,0,0,239.2,97.4Z"/></svg><span class="gold">4.9</span></div>
+          </div>
+          <div class="result-sub txt-dim">3.4 km · shuttle available</div>
+          <div class="result-price txt-primary">ETB 5,600<span class="per txt-dim"> /night</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">Events</div>
+        <div class="see-all gold">See all 6</div>
+      </div>
+      <div class="glass result-row txt-primary">
+        <div class="event-date-box" style="background:rgba(227,169,63,0.16);">
+          <div class="mon gold">SEP</div>
+          <div class="day txt-primary">14</div>
+        </div>
+        <div class="result-info">
+          <div class="result-top"><div class="result-name">Lalibela Rock Church Tour</div></div>
+          <div class="result-sub txt-dim">Guided tour · 8:00 AM · 2h</div>
+          <div class="result-price txt-primary">ETB 450<span class="per txt-dim"> /person</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">Creators &amp; businesses</div>
+      </div>
+      <div class="glass result-row txt-primary" style="align-items:center;">
+        <div class="creator-avatar">LG</div>
+        <div class="result-info">
+          <div class="result-name">@lalibela.guide</div>
+          <div class="result-sub txt-dim">12.4K followers · Local tour guide</div>
+        </div>
+        <div class="glass follow-mini gold">Follow</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">Videos</div>
+        <div class="see-all gold">See all 18</div>
+      </div>
+      <div class="video-grid">
+        <div class="video-tile"><div class="vv"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg>3.2K</div></div>
+        <div class="video-tile" style="background:linear-gradient(135deg,#334a4a,#141d1d);"><div class="vv"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg>1.8K</div></div>
+        <div class="video-tile" style="background:linear-gradient(135deg,#4a3320,#2a1d12);"><div class="vv"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg>892</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.type-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('selected'));
+      tab.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

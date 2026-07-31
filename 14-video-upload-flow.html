@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Video Upload Flow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:14px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+  .stage-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .stage-btn{ padding:8px 14px; border-radius:100px; font-size:11.5px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .stage-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 24px 36px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* ---------- Panel 1: Select source ---------- */
+  #panelSelect{ display:flex; flex-direction:column; height:100%; padding-top:20px; }
+  .top-row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+  .icon-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .icon-btn svg{ width:15px; height:15px; }
+  .panel-title{ font-family:'Fraunces'; font-style:italic; font-size:19px; font-weight:600; }
+
+  .source-grid{ flex:1; display:flex; flex-direction:column; gap:14px; justify-content:center; }
+  .source-card{ border-radius:22px; padding:22px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+  .source-icon{ width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:rgba(227,169,63,0.16); }
+  .source-icon svg{ width:26px; height:26px; }
+  .source-name{ font-size:14.5px; font-weight:800; }
+  .source-sub{ font-size:11.5px; }
+  .primary-card{ border:1.5px solid rgba(227,169,63,0.4) !important; }
+
+  .draft-row{ display:flex; gap:10px; margin-top:6px; overflow-x:auto; padding-bottom:2px; }
+  .draft-row::-webkit-scrollbar{ display:none; }
+  .draft-thumb{ width:54px; height:72px; border-radius:12px; flex-shrink:0; background:linear-gradient(135deg,#4a3320,#2a1d12); position:relative; }
+  .draft-thumb .lbl{ position:absolute; bottom:4px; left:4px; right:4px; font-size:7px; font-weight:800; text-align:center; color:#fff; }
+  .drafts-label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin:16px 0 10px; }
+
+  /* ---------- Panel 2: Trim/preview ---------- */
+  #panelTrim{ display:none; flex-direction:column; height:100%; padding-top:20px; }
+  .preview-box{ flex:1; border-radius:26px; overflow:hidden; position:relative; background:linear-gradient(160deg,#3a2e22,#14101a); margin-bottom:16px; min-height:0; }
+  .preview-controls{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .play-btn{ width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .play-btn svg{ width:22px; height:22px; }
+  .preview-badge{ position:absolute; top:14px; left:14px; font-size:10px; font-weight:800; padding:5px 10px; border-radius:100px; }
+
+  .trim-strip{ display:flex; gap:2px; height:46px; border-radius:12px; overflow:hidden; margin-bottom:8px; }
+  .trim-frame{ flex:1; background:linear-gradient(135deg,#4a3320,#2a1d12); }
+  .trim-handle-row{ display:flex; justify-content:space-between; margin-bottom:20px; }
+  .trim-handle-row span{ font-size:10.5px; font-weight:700; }
+
+  .tool-row{ display:flex; gap:10px; margin-bottom:6px; }
+  .tool-chip{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border-radius:16px; }
+  .tool-chip svg{ width:17px; height:17px; }
+  .tool-chip span{ font-size:9.5px; font-weight:700; }
+
+  /* ---------- Panel 3: Caption/publish ---------- */
+  #panelPublish{ display:none; flex-direction:column; padding-top:20px; }
+  .publish-row{ display:flex; gap:12px; margin-bottom:18px; }
+  .thumb-sq{ width:66px; height:88px; border-radius:14px; flex-shrink:0; background:linear-gradient(135deg,#4a3320,#2a1d12); position:relative; }
+  .thumb-sq .edit-thumb{ position:absolute; bottom:5px; right:5px; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .thumb-sq .edit-thumb svg{ width:9px; height:9px; }
+  .caption-box{ flex:1; }
+  .caption-box textarea{ width:100%; height:88px; background:none; border:none; outline:none; resize:none; font-family:'Inter'; font-size:12.5px; line-height:1.5; font-weight:500; color:inherit; }
+  .char-count{ text-align:right; font-size:9.5px; margin-top:2px; }
+
+  .field-label{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:9px; margin-top:16px; }
+  .field-label:first-of-type{ margin-top:0; }
+  .tag-field{ display:flex; align-items:center; gap:8px; border-radius:14px; padding:12px 14px; margin-bottom:14px; }
+  .tag-field svg{ width:14px; height:14px; opacity:0.5; flex-shrink:0; }
+  .tag-field input{ flex:1; background:none; border:none; outline:none; font-size:12.5px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .tag-field input::placeholder{ color:inherit; opacity:0.4; font-weight:500; }
+  .tag-pill{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:6px 10px; border-radius:100px; flex-shrink:0; }
+  .tag-pill svg{ width:11px; height:11px; }
+
+  .privacy-row{ display:flex; gap:8px; margin-bottom:14px; }
+  .privacy-chip{ flex:1; text-align:center; padding:10px 6px; border-radius:14px; font-size:11px; font-weight:700; }
+  .privacy-chip.selected{ border:1.5px solid #E3A93F !important; }
+
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .toggle-copy .tt{ font-size:12px; font-weight:700; margin-bottom:1px; }
+  .toggle-copy .td{ font-size:10px; }
+  .switch{ width:36px; height:21px; border-radius:100px; position:relative; flex-shrink:0; }
+  .switch.on{ background:#E3A93F; }
+  .switch.off{ background:rgba(255,255,255,0.15); }
+  .stage.light .switch.off{ background:rgba(28,23,16,0.15); }
+  .switch .knob{ position:absolute; top:2.5px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
+  .switch.on .knob{ left:17px; }
+  .switch.off .knob{ left:2.5px; }
+
+  .bottom-btns{ margin-top:auto; padding-top:16px; }
+  .btn-row{ display:flex; gap:10px; }
+  .btn-outline{ flex:1; text-align:center; padding:15px; border-radius:100px; font-size:13px; font-weight:800; border:1.5px solid rgba(255,255,255,0.25); }
+  .stage.light .btn-outline{ border-color:rgba(28,23,16,0.2); }
+  .cta-glass{
+    flex:1.5; display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:15px; border-radius:100px;
+    background:rgba(227,169,63,0.88);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.4);
+    border-top-color:rgba(255,255,255,0.7);
+    box-shadow:0 10px 26px rgba(227,169,63,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    color:#15120E; font-weight:800; font-size:13.5px;
+  }
+  .cta-glass svg{ width:14px; height:14px; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Video Upload Flow</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+<div class="stage-toggle">
+  <div class="stage-btn active" data-panel="panelSelect">1 · Select</div>
+  <div class="stage-btn" data-panel="panelTrim">2 · Trim</div>
+  <div class="stage-btn" data-panel="panelPublish">3 · Publish</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+
+    <!-- PANEL 1: SELECT SOURCE -->
+    <div id="panelSelect">
+      <div class="top-row">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="panel-title txt-primary">New post</div>
+        <div style="width:38px;"></div>
+      </div>
+
+      <div class="source-grid">
+        <div class="glass source-card primary-card txt-primary">
+          <div class="source-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><circle cx="128" cy="132" r="72"/><path d="M96,60 l12,-28 h40 l12,28"/></svg></div>
+          <div class="source-name">Record video</div>
+          <div class="source-sub txt-dim">Use your camera, up to 3 minutes</div>
+        </div>
+        <div class="glass source-card txt-primary">
+          <div class="source-icon"><svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="14"><rect x="32" y="48" width="192" height="160" rx="14"/><circle cx="88" cy="100" r="16"/><path d="M32,168 l56,-48 40,32 32,-28 64,52"/></svg></div>
+          <div class="source-name">Upload from gallery</div>
+          <div class="source-sub txt-dim">MP4 or MOV, max 500MB</div>
+        </div>
+      </div>
+
+      <div class="drafts-label txt-faint">Continue a draft</div>
+      <div class="draft-row">
+        <div class="draft-thumb"><div class="lbl">0:42</div></div>
+        <div class="draft-thumb" style="background:linear-gradient(135deg,#3a3f2e,#1a1d14);"><div class="lbl">1:10</div></div>
+        <div class="draft-thumb" style="background:linear-gradient(135deg,#334a4a,#141d1d);"><div class="lbl">0:28</div></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: TRIM / PREVIEW -->
+    <div id="panelTrim">
+      <div class="top-row">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="panel-title txt-primary">Trim &amp; edit</div>
+        <div class="txt-primary gold" style="font-size:12.5px; font-weight:800;">Next</div>
+      </div>
+
+      <div class="preview-box">
+        <div class="glass preview-badge txt-primary">0:00 / 0:42</div>
+        <div class="preview-controls">
+          <div class="glass play-btn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M73,39.9a16,16,0,0,1,16.2-.3l120,72a16,16,0,0,1,0,27.4l-120,72A16,16,0,0,1,65,197.5V45.9A16,16,0,0,1,73,39.9Z"/></svg></div>
+        </div>
+      </div>
+
+      <div class="trim-handle-row txt-faint">
+        <span>0:00</span><span>Drag to trim</span><span>0:42</span>
+      </div>
+      <div class="trim-strip">
+        <div class="trim-frame"></div>
+        <div class="trim-frame" style="background:linear-gradient(135deg,#3a3f2e,#1a1d14);"></div>
+        <div class="trim-frame" style="background:linear-gradient(135deg,#334a4a,#141d1d);"></div>
+        <div class="trim-frame" style="background:linear-gradient(135deg,#4a3320,#2a1d12);"></div>
+        <div class="trim-frame" style="background:linear-gradient(135deg,#3a3f2e,#1a1d14);"></div>
+        <div class="trim-frame" style="background:linear-gradient(135deg,#334a4a,#141d1d);"></div>
+      </div>
+
+      <div class="tool-row" style="margin-top:14px;">
+        <div class="glass tool-chip txt-primary">
+          <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><rect x="32" y="32" width="192" height="192" rx="20"/><path d="M88,168 l40,-64 40,40 20,-24"/></svg>
+          <span>Filters</span>
+        </div>
+        <div class="glass tool-chip txt-primary">
+          <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M64,192 h128 M96,192 v-40 a32,32 0 0,1 64,0 v40"/></svg>
+          <span>Music</span>
+        </div>
+        <div class="glass tool-chip txt-primary">
+          <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M48,176 L96,128 176,208 208,176" /><circle cx="80" cy="88" r="20"/></svg>
+          <span>Text</span>
+        </div>
+        <div class="glass tool-chip txt-primary">
+          <svg viewBox="0 0 256 256" fill="none" stroke="#E3A93F" stroke-width="16"><path d="M128,32 V96 M128,160 V224 M32,128 H96 M160,128 H224"/></svg>
+          <span>Crop</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: CAPTION / PUBLISH -->
+    <div id="panelPublish">
+      <div class="top-row">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="panel-title txt-primary">Add details</div>
+        <div style="width:38px;"></div>
+      </div>
+
+      <div class="publish-row">
+        <div class="thumb-sq">
+          <div class="glass edit-thumb txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M172.4,68.6l-14-14a16,16,0,0,0-22.6,0L48,141.4V184h42.6l87.8-87.8A16,16,0,0,0,172.4,68.6Z"/></svg></div>
+        </div>
+        <div class="caption-box">
+          <textarea placeholder="Write a caption...">Sunrise from our rooftop — this is what ETB 3,200/night looks like in Lalibela 🌄 #Ethiopia #Lalibela</textarea>
+          <div class="char-count txt-faint">98 / 300</div>
+        </div>
+      </div>
+
+      <div class="field-label txt-faint">Tag a listing</div>
+      <div class="glass tag-field txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg>
+        <div class="tag-pill gold" style="background:rgba(227,169,63,0.16);">
+          <svg viewBox="0 0 256 256" fill="currentColor"><path d="M208,56H180.3L166.6,34.8A16,16,0,0,0,153,24H103a16,16,0,0,0-13.6,10.8L75.7,56H48A24,24,0,0,0,24,80V184a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Z"/></svg>
+          Lucy Hotel Lalibela
+        </div>
+      </div>
+
+      <div class="field-label txt-faint">Who can watch this</div>
+      <div class="privacy-row">
+        <div class="glass privacy-chip txt-primary selected">Public</div>
+        <div class="glass privacy-chip txt-primary">Followers</div>
+        <div class="glass privacy-chip txt-primary">Only me</div>
+      </div>
+
+      <div class="glass toggle-row txt-primary">
+        <div class="toggle-copy"><div class="tt">Allow comments</div></div>
+        <div class="switch on"><div class="knob"></div></div>
+      </div>
+      <div class="glass toggle-row txt-primary">
+        <div class="toggle-copy"><div class="tt">Boost with an ad</div><div class="td txt-dim">Set up after posting</div></div>
+        <div class="switch off"><div class="knob"></div></div>
+      </div>
+
+      <div class="bottom-btns" style="margin-top:8px;">
+        <div class="btn-row">
+          <div class="glass btn-outline txt-primary">Save Draft</div>
+          <div class="cta-glass">
+            Post Video
+            <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><line x1="224" y1="128" x2="32" y2="128"/><polyline points="128,32 224,128 128,224"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.stage-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['panelSelect','panelTrim','panelPublish'].forEach(id => {
+        document.getElementById(id).style.display = (id === btn.dataset.panel) ? 'flex' : 'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('.privacy-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.privacy-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    });
+  });
+
+  document.querySelectorAll('.switch').forEach(sw => {
+    sw.addEventListener('click', () => { sw.classList.toggle('on'); sw.classList.toggle('off'); });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "@@locale": "am",
+  "appName": "የኢትዮጵያ አየር መንገድ",
+  "appNameLine1": "ኢትዮጵያ",
+  "appNameLine2": "አየር መንገድ",
+  "tagline": "የአፍሪካ አዲስ መንፈስ",
+  "phoneStepTag": "ደረጃ 1 ከ 2",
+  "phoneTitle": "ስልክ ቁጥርዎ ስንት ነው?",
+  "phoneDescription": "የማረጋገጫ ኮድ በመልእክት እንልክልዎታለን — ቦታ ማስያዝዎን እና መለያዎን ያስጠብቃል።",
+  "phoneFieldLabel": "ስልክ ቁጥር",
+  "phonePlaceholder": "9XX XXX XXX",
+  "phoneHint": "መጀመሪያውን 0 ሳያስገቡ — የአገር ኮድ አክለናል።",
+  "phoneCta": "የማረጋገጫ ኮድ ላክ",
+  "phoneOrContinue": "ወይም ይቀጥሉ በ",
+  "phoneGoogle": "Google",
+  "phoneFacebook": "Facebook",
+  "phoneNoAccount": "መለያ የለዎትም?",
+  "phoneSignUp": "ተመዝገብ",
+  "phoneTermsPrefix": "በመቀጠል፣ በእኛ ",
+  "phoneTerms": "የአገልግሎት ውሎች",
+  "phoneTermsAnd": " እና ",
+  "phonePrivacy": "የግላዊነት ፖሊሲ"
+}

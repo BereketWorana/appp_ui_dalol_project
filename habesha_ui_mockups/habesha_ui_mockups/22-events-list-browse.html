@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Events List / Browse</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 22px 36px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  .top-row{ display:flex; align-items:center; gap:10px; margin:20px 0 16px; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .panel-title{ font-family:'Fraunces'; font-style:italic; font-size:20px; font-weight:600; flex:1; }
+  .filter-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .filter-btn svg{ width:15px; height:15px; }
+
+  .cat-scroll{ display:flex; gap:8px; overflow-x:auto; margin-bottom:20px; padding-bottom:2px; }
+  .cat-scroll::-webkit-scrollbar{ display:none; }
+  .ev-cat-chip{ display:flex; align-items:center; gap:6px; padding:9px 14px; border-radius:100px; font-size:12px; font-weight:700; white-space:nowrap; flex-shrink:0; }
+  .ev-cat-chip svg{ width:13px; height:13px; }
+  .ev-cat-chip.selected{ background:#E3A93F !important; color:#15120E !important; border-color:transparent !important; }
+
+  /* Featured event — large card */
+  .featured-card{ border-radius:24px; overflow:hidden; margin-bottom:24px; position:relative; }
+  .fc-photo{ height:170px; background:linear-gradient(135deg,#3a2e5a,#181228); position:relative; }
+  .fc-badge{ position:absolute; top:12px; left:12px; font-size:9.5px; font-weight:800; padding:5px 10px; border-radius:100px; background:rgba(227,169,63,0.9); color:#15120E; }
+  .fc-fav{ position:absolute; top:12px; right:12px; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .fc-fav svg{ width:14px; height:14px; }
+  .fc-body{ padding:14px 16px 16px; }
+  .fc-name{ font-family:'Fraunces'; font-size:17px; font-weight:600; margin-bottom:6px; }
+  .fc-meta{ display:flex; align-items:center; gap:5px; margin-bottom:4px; }
+  .fc-meta svg{ width:11px; height:11px; opacity:0.5; }
+  .fc-meta span{ font-size:11.5px; }
+  .fc-bottom{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .fc-price{ font-size:14px; font-weight:700; }
+  .fc-going{ font-size:10.5px; }
+
+  .section{ margin-bottom:22px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .section-title{ font-family:'Fraunces'; font-size:16.5px; font-weight:600; }
+  .see-all{ font-size:11.5px; font-weight:700; }
+
+  /* List rows */
+  .event-row{ display:flex; gap:12px; border-radius:18px; padding:12px; margin-bottom:10px; }
+  .er-date{ width:52px; height:58px; border-radius:12px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .er-date .mon{ font-size:9px; font-weight:800; text-transform:uppercase; }
+  .er-date .day{ font-family:'Fraunces'; font-size:19px; font-weight:700; }
+  .er-info{ flex:1; min-width:0; }
+  .er-name{ font-size:13px; font-weight:700; margin-bottom:3px; }
+  .er-meta{ font-size:10.5px; margin-bottom:6px; }
+  .er-bottom{ display:flex; justify-content:space-between; align-items:center; }
+  .er-price{ font-size:12px; font-weight:700; }
+  .free-tag{ font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:100px; background:rgba(111,194,155,0.16); color:#6FC29B; }
+
+  /* Tour cards (horizontal scroll) */
+  .tour-row{ display:flex; gap:12px; overflow-x:auto; padding-bottom:2px; }
+  .tour-row::-webkit-scrollbar{ display:none; }
+  .tour-card{ width:170px; border-radius:20px; overflow:hidden; flex-shrink:0; }
+  .tour-photo{ height:100px; background:linear-gradient(135deg,#2f4a3a,#141d18); position:relative; }
+  .tour-photo .dur{ position:absolute; bottom:8px; left:8px; font-size:9px; font-weight:800; padding:3px 8px; border-radius:100px; background:rgba(0,0,0,0.4); color:#fff; }
+  .tour-body{ padding:10px 12px 12px; }
+  .tour-name{ font-size:12px; font-weight:700; margin-bottom:4px; }
+  .tour-price{ font-size:12.5px; font-weight:700; }
+  .tour-price .per{ font-size:9px; font-weight:500; opacity:0.6; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Events List / Browse</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="top-row">
+      <div class="glass back-btn txt-primary">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+      </div>
+      <div class="panel-title txt-primary">Events &amp; Tours</div>
+      <div class="glass filter-btn txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,72H166.7a44,44,0,0,0-77.4,0H32a8,8,0,0,0,0,16H89.3a44,44,0,0,0,77.4,0H224a8,8,0,0,0,0-16Zm-96,44a28,28,0,1,1,28-28A28,28,0,0,1,128,116ZM224,168H166.7a44,44,0,0,0-77.4,0H32a8,8,0,0,0,0,16H89.3a44,44,0,0,0,77.4,0H224a8,8,0,0,0,0-16Z"/></svg>
+      </div>
+    </div>
+
+    <div class="cat-scroll">
+      <div class="glass ev-cat-chip selected txt-primary">All</div>
+      <div class="glass ev-cat-chip txt-primary">Festivals</div>
+      <div class="glass ev-cat-chip txt-primary">Tours</div>
+      <div class="glass ev-cat-chip txt-primary">Music</div>
+      <div class="glass ev-cat-chip txt-primary">Workshops</div>
+    </div>
+
+    <div class="glass featured-card txt-primary">
+      <div class="fc-photo">
+        <div class="fc-badge">Featured</div>
+        <div class="glass fc-fav txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg></div>
+      </div>
+      <div class="fc-body">
+        <div class="fc-name">Timkat Eve Celebration</div>
+        <div class="fc-meta txt-dim"><svg viewBox="0 0 256 256" fill="currentColor"><rect x="32" y="64" width="192" height="128" rx="14"/><path d="M32,88 h192"/></svg><span>Sep 19 · 6:00 PM – Late</span></div>
+        <div class="fc-meta txt-dim"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg><span>Fasilides Bath, Gonder</span></div>
+        <div class="fc-bottom">
+          <div class="free-tag">Free entry</div>
+          <div class="fc-going gold">2,140 going</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">This week</div>
+        <div class="see-all gold">See all</div>
+      </div>
+
+      <div class="glass event-row txt-primary">
+        <div class="er-date" style="background:rgba(227,169,63,0.16);">
+          <div class="mon gold">SEP</div>
+          <div class="day txt-primary">14</div>
+        </div>
+        <div class="er-info">
+          <div class="er-name">Lalibela Rock Church Tour</div>
+          <div class="er-meta txt-dim">Guided tour · 8:00 AM · 2h</div>
+          <div class="er-bottom">
+            <div class="er-price gold">ETB 450 <span class="txt-faint" style="font-weight:500;">/person</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass event-row txt-primary">
+        <div class="er-date" style="background:rgba(227,169,63,0.16);">
+          <div class="mon gold">SEP</div>
+          <div class="day txt-primary">16</div>
+        </div>
+        <div class="er-info">
+          <div class="er-name">Addis Jazz Night</div>
+          <div class="er-meta txt-dim">Live music · Fendika Cultural Center · 8:00 PM</div>
+          <div class="er-bottom">
+            <div class="er-price gold">ETB 300 <span class="txt-faint" style="font-weight:500;">/person</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass event-row txt-primary">
+        <div class="er-date" style="background:rgba(227,169,63,0.16);">
+          <div class="mon gold">SEP</div>
+          <div class="day txt-primary">17</div>
+        </div>
+        <div class="er-info">
+          <div class="er-name">Coffee Ceremony Workshop</div>
+          <div class="er-meta txt-dim">Hands-on class · Bahir Dar · 3:00 PM</div>
+          <div class="er-bottom">
+            <div class="free-tag">Free</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title txt-primary">Multi-day tours</div>
+        <div class="see-all gold">See all</div>
+      </div>
+      <div class="tour-row">
+        <div class="glass tour-card txt-primary">
+          <div class="tour-photo"><div class="dur">2 days</div></div>
+          <div class="tour-body">
+            <div class="tour-name">Simien Mountains Trek</div>
+            <div class="tour-price">ETB 2,800<span class="per txt-dim"> /person</span></div>
+          </div>
+        </div>
+        <div class="glass tour-card txt-primary">
+          <div class="tour-photo" style="background:linear-gradient(135deg,#4a3320,#2a1d12);"><div class="dur">3 days</div></div>
+          <div class="tour-body">
+            <div class="tour-name">Historic Route: Gonder–Lalibela</div>
+            <div class="tour-price">ETB 6,200<span class="per txt-dim"> /person</span></div>
+          </div>
+        </div>
+        <div class="glass tour-card txt-primary">
+          <div class="tour-photo" style="background:linear-gradient(135deg,#334a4a,#141d1d);"><div class="dur">1 day</div></div>
+          <div class="tour-body">
+            <div class="tour-name">Blue Nile Falls Day Trip</div>
+            <div class="tour-price">ETB 950<span class="per txt-dim"> /person</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.ev-cat-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.ev-cat-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    });
+  });
+
+  document.querySelectorAll('.fc-fav').forEach(f => {
+    f.addEventListener('click', () => {
+      f.classList.toggle('gold');
+      f.classList.toggle('txt-primary');
+      const svg = f.querySelector('svg');
+      svg.setAttribute('fill', f.classList.contains('gold') ? 'currentColor' : 'none');
+    });
+  });
+</script>
+
+</body>
+</html>

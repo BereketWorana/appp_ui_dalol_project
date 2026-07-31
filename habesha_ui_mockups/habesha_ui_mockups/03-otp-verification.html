@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 03 — OTP Verification</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:14px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .state-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .state-btn{ padding:8px 14px; border-radius:100px; font-size:11.5px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; white-space:nowrap; }
+  .state-btn.active{ background:#C4633B; color:#F4EEE0; }
+  .state-btn[data-state="default"].active{ background:#E3A93F; color:#15120E; }
+  .state-btn[data-state="ready"].active{ background:#4F9A78; color:#0f1a15; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .rust{ color:#E08361; }
+  .stage.light .rust{ color:#C4633B; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 26px; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:20px 0 0; }
+
+  .hero-block{ margin:24px 0 32px; }
+  .step-tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; font-size:10.5px; font-weight:700; margin-bottom:16px; }
+  .step-tag .dot{ width:5px; height:5px; border-radius:50%; background:#E3A93F; }
+  h2.title{ font-family:'Fraunces'; font-style:italic; font-size:26px; font-weight:600; margin-bottom:10px; line-height:1.2; }
+  .desc{ font-size:13.5px; line-height:1.55; max-width:290px; }
+  .desc b{ font-weight:800; }
+  .edit-link{ font-weight:700; text-decoration:underline; cursor:pointer; }
+
+  /* OTP boxes */
+  .otp-row{ display:flex; gap:9px; margin:28px 0 14px; }
+  .otp-box{
+    flex:1; aspect-ratio:1/1.08; border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces'; font-size:22px; font-weight:700;
+    position:relative;
+  }
+  .otp-box.filled{ }
+  .otp-box.active{ border:1.5px solid #E3A93F !important; box-shadow:0 0 0 3px rgba(227,169,63,0.18), 0 8px 24px rgba(0,0,0,0.25); }
+  .otp-box .cursor{ width:2px; height:20px; background:#E3A93F; border-radius:2px; animation:blink 1s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .otp-box.error{ border:1.5px solid #C4633B !important; }
+
+  .feedback-row{ display:flex; align-items:center; gap:6px; min-height:18px; margin-bottom:22px; padding:0 2px; }
+  .feedback-row svg{ width:14px; height:14px; flex-shrink:0; }
+  .feedback-row span{ font-size:12px; font-weight:600; }
+
+  .timer-block{ text-align:center; margin-bottom:8px; }
+  .timer-text{ font-size:13px; }
+  .timer-text b{ font-weight:800; }
+  .resend-link{ font-size:13px; font-weight:800; text-decoration:underline; cursor:pointer; }
+
+  .lockout-box{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:18px; margin-bottom:20px;
+  }
+  .lockout-box svg{ width:20px; height:20px; flex-shrink:0; }
+  .lockout-box .lt{ font-size:12px; font-weight:700; margin-bottom:2px; }
+  .lockout-box .ld{ font-size:11px; line-height:1.4; }
+
+  .cta-glass{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:16px; border-radius:100px;
+    background:rgba(227,169,63,0.88);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.4);
+    border-top-color:rgba(255,255,255,0.7);
+    box-shadow:0 10px 26px rgba(227,169,63,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    color:#15120E; font-weight:800; font-size:15px;
+    margin-top:18px; margin-bottom:18px;
+  }
+  .cta-glass svg{ width:16px; height:16px; }
+  .cta-glass.disabled{ opacity:0.35; box-shadow:none; }
+
+  .footer-note{ text-align:center; font-size:12px; }
+  .footer-note b{ font-weight:700; text-decoration:underline; }
+
+  .keypad-hint{ position:absolute; bottom:0; left:0; right:0; height:0; }
+</style>
+</head>
+<body>
+
+<h1>Screen 03 — OTP Verification</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+<div class="state-toggle">
+  <div class="state-btn active" data-state="default">Waiting</div>
+  <div class="state-btn" data-state="ready">Resend Ready</div>
+  <div class="state-btn" data-state="error">Wrong Code</div>
+  <div class="state-btn" data-state="locked">Locked Out</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="glass back-btn txt-primary">
+      <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+    </div>
+
+    <div class="hero-block">
+      <div class="glass step-tag txt-primary"><span class="dot"></span>Step 2 of 2</div>
+      <h2 class="title txt-primary">Enter the code</h2>
+      <p class="desc txt-dim">We sent a 6-digit code to <b class="txt-primary">+251 912 345 678</b>. <span class="edit-link gold">Edit</span></p>
+    </div>
+
+    <div class="otp-row" id="otpRow">
+      <div class="glass otp-box txt-primary filled">4</div>
+      <div class="glass otp-box txt-primary filled">7</div>
+      <div class="glass otp-box txt-primary filled">2</div>
+      <div class="glass otp-box txt-primary active"><div class="cursor"></div></div>
+      <div class="glass otp-box txt-primary"></div>
+      <div class="glass otp-box txt-primary"></div>
+    </div>
+
+    <!-- Waiting feedback (default) -->
+    <div class="feedback-row" data-panel="default"></div>
+
+    <!-- Error feedback -->
+    <div class="feedback-row" data-panel="error" style="display:none;">
+      <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" class="rust"><circle cx="128" cy="128" r="96"/><line x1="88" y1="88" x2="168" y2="168"/><line x1="168" y1="88" x2="88" y2="168"/></svg>
+      <span class="rust">Incorrect code. 2 attempts left.</span>
+    </div>
+
+    <div class="timer-block" data-panel="default">
+      <span class="timer-text txt-faint">Resend code in <b class="txt-dim">0:47</b></span>
+    </div>
+    <div class="timer-block" data-panel="error">
+      <span class="timer-text txt-faint">Resend code in <b class="txt-dim">0:31</b></span>
+    </div>
+    <div class="timer-block" data-panel="ready" style="display:none;">
+      <span class="resend-link gold">Resend code</span>
+    </div>
+
+    <!-- Locked out panel replaces timer + feedback -->
+    <div class="glass lockout-box txt-primary" data-panel="locked" style="display:none;">
+      <svg viewBox="0 0 256 256" fill="currentColor" class="rust"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96Z"/></svg>
+      <div>
+        <div class="lt txt-primary">Too many attempts</div>
+        <div class="ld txt-dim">You've entered the wrong code 3 times. Try again in <b class="rust">0:58</b>, or start over with a new number.</div>
+      </div>
+    </div>
+
+    <div class="cta-glass" id="verifyBtn">
+      Verify &amp; Continue
+      <svg viewBox="0 0 256 256" fill="#15120E"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+    </div>
+
+    <div class="footer-note txt-dim">Wrong number? <b class="gold">Start over</b></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  const otpBoxes = document.querySelectorAll('.otp-box');
+  const verifyBtn = document.getElementById('verifyBtn');
+
+  function setState(state){
+    document.querySelectorAll('.state-btn').forEach(b => b.classList.toggle('active', b.dataset.state === state));
+
+    // panels: default / error / ready / locked
+    document.querySelectorAll('[data-panel]').forEach(p => p.style.display = 'none');
+
+    otpBoxes.forEach(b => b.classList.remove('error'));
+    verifyBtn.classList.remove('disabled');
+    verifyBtn.style.display = 'flex';
+
+    if(state === 'default'){
+      document.querySelectorAll('[data-panel="default"]').forEach(p => p.style.display = '');
+    } else if(state === 'ready'){
+      document.querySelectorAll('[data-panel="ready"]').forEach(p => p.style.display = '');
+    } else if(state === 'error'){
+      document.querySelectorAll('[data-panel="error"]').forEach(p => p.style.display = '');
+      otpBoxes.forEach(b => { b.classList.add('error'); b.classList.remove('active'); });
+    } else if(state === 'locked'){
+      document.querySelectorAll('[data-panel="locked"]').forEach(p => p.style.display = 'flex');
+      verifyBtn.classList.add('disabled');
+    }
+  }
+
+  document.querySelectorAll('.state-btn').forEach(btn => {
+    btn.addEventListener('click', () => setState(btn.dataset.state));
+  });
+
+  setState('default');
+</script>
+
+</body>
+</html>

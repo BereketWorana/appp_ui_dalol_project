@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen — Restaurant Detail + Digital Menu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  .scroll-area{ position:relative; z-index:2; height:100%; overflow-y:auto; padding-bottom:100px; }
+  .scroll-area::-webkit-scrollbar{ display:none; }
+
+  .hero{ position:relative; height:210px; background:linear-gradient(135deg,#4a2f20,#20140c); }
+  .hero-top{ position:absolute; top:16px; left:22px; right:22px; display:flex; justify-content:space-between; z-index:5; }
+  .icon-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .icon-btn svg{ width:15px; height:15px; }
+  .top-right{ display:flex; gap:8px; }
+
+  .sheet{ position:relative; z-index:2; margin-top:-20px; border-radius:26px 26px 0 0; padding:20px 22px 0; }
+  .drag-handle{ width:36px; height:4px; border-radius:100px; background:rgba(255,255,255,0.2); margin:0 auto 16px; }
+  .stage.light .drag-handle{ background:rgba(28,23,16,0.18); }
+
+  .title-row{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .rest-name{ font-family:'Fraunces'; font-style:italic; font-size:22px; font-weight:600; }
+  .rating-block{ text-align:right; flex-shrink:0; margin-left:10px; }
+  .rating-num{ font-family:'Fraunces'; font-size:18px; font-weight:700; }
+  .rating-sub{ font-size:9.5px; }
+
+  .tag-row{ display:flex; gap:6px; margin-bottom:14px; }
+  .rtag{ font-size:10px; font-weight:700; padding:4px 9px; border-radius:100px; }
+
+  .info-strip{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .info-strip .it{ display:flex; align-items:center; gap:5px; }
+  .info-strip svg{ width:12px; height:12px; opacity:0.5; }
+  .info-strip span{ font-size:11px; }
+
+  .hours-ticket{ display:inline-flex; align-items:center; margin-bottom:18px; border-radius:12px; overflow:hidden; }
+  .hours-ticket .ht-status{ display:flex; align-items:center; gap:6px; padding:8px 12px; font-size:11px; font-weight:800; }
+  .hours-ticket .ht-diamond{ width:6px; height:6px; transform:rotate(45deg); background:#E3A93F; flex-shrink:0; }
+  .hours-ticket .ht-div{ width:1px; align-self:stretch; background:rgba(255,255,255,0.15); position:relative; }
+  .stage.light .hours-ticket .ht-div{ background:rgba(28,23,16,0.15); }
+  .hours-ticket .ht-time{ padding:8px 12px; font-size:11px; font-weight:600; }
+
+  /* Menu category tabs */
+  .menu-tabs{ display:flex; gap:8px; overflow-x:auto; margin-bottom:16px; padding-bottom:2px; position:sticky; top:0; z-index:8; }
+  .menu-tabs::-webkit-scrollbar{ display:none; }
+  .menu-tab{ padding:9px 14px; border-radius:100px; font-size:12px; font-weight:700; white-space:nowrap; flex-shrink:0; }
+  .menu-tab.selected{ background:#E3A93F !important; color:#15120E !important; border-color:transparent !important; }
+
+  .menu-section-title{ font-family:'Fraunces'; font-size:16px; font-weight:600; margin:20px 0 12px; }
+  .menu-section-title:first-of-type{ margin-top:0; }
+
+  .menu-item{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .stage.light .menu-item{ border-bottom-color:rgba(28,23,16,0.08); }
+  .menu-item:last-child{ border-bottom:none; }
+  .menu-item-info{ flex:1; min-width:0; }
+  .mi-name{ font-size:13.5px; font-weight:700; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+  .mi-badge{ font-size:8px; font-weight:800; padding:2px 6px; border-radius:100px; }
+  .mi-desc{ font-size:11px; line-height:1.5; margin-bottom:8px; }
+  .mi-bottom{ display:flex; align-items:center; justify-content:space-between; }
+  .mi-price{ font-size:13.5px; font-weight:700; }
+  .mi-add{ width:28px; height:28px; border-radius:9px; display:flex; align-items:center; justify-content:center; }
+  .mi-add svg{ width:13px; height:13px; }
+  .mi-thumb{ width:76px; height:76px; border-radius:14px; flex-shrink:0; background:linear-gradient(135deg,#3a3f2e,#1a1d14); }
+
+  .qty-stepper{ display:flex; align-items:center; gap:8px; border-radius:9px; padding:3px; }
+  .qty-stepper .qbtn{ width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; }
+  .qty-stepper .qbtn svg{ width:9px; height:9px; }
+  .qty-stepper .qn{ font-size:12px; font-weight:700; width:14px; text-align:center; }
+
+  /* Sticky cart bar */
+  .cart-bar{ position:absolute; bottom:14px; left:14px; right:14px; z-index:10; padding:14px 18px; display:flex; align-items:center; gap:12px; border-radius:22px; }
+  .cart-info{ flex:1; }
+  .cart-info .ci-count{ font-size:10px; }
+  .cart-info .ci-amt{ font-family:'Fraunces'; font-size:17px; font-weight:700; }
+  .cart-cta{ display:flex; align-items:center; gap:6px; padding:13px 20px; border-radius:100px;
+    background:rgba(227,169,63,0.9); color:#15120E; font-weight:800; font-size:13px;
+    box-shadow:0 10px 24px rgba(227,169,63,0.35); }
+  .cart-cta svg{ width:12px; height:12px; }
+</style>
+</head>
+<body>
+
+<h1>Screen — Restaurant Detail + Digital Menu</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+
+  <div class="scroll-area">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="glass icon-btn txt-primary">
+          <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+        </div>
+        <div class="top-right">
+          <div class="glass icon-btn txt-primary"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16"><circle cx="176" cy="60" r="28"/><circle cx="80" cy="128" r="28"/><circle cx="176" cy="196" r="28"/><line x1="103" y1="114" x2="153" y2="74"/><line x1="103" y1="142" x2="153" y2="182"/></svg></div>
+          <div class="glass icon-btn gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,224s-88-54.5-88-120a56,56,0,0,1,56-56c22,0,41,12,32,40 0-28,10-40,32-40a56,56,0,0,1,56,56C216,169.5,128,224,128,224Z"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass sheet txt-primary">
+      <div class="drag-handle"></div>
+
+      <div class="title-row">
+        <div>
+          <div class="rest-name">Ben Abeba</div>
+        </div>
+        <div class="rating-block">
+          <div class="rating-num gold">4.7</div>
+          <div class="rating-sub txt-dim">386 reviews</div>
+        </div>
+      </div>
+
+      <div class="tag-row">
+        <div class="glass rtag txt-primary">Ethiopian</div>
+        <div class="glass rtag txt-primary">Vegetarian friendly</div>
+        <div class="glass rtag gold" style="background:rgba(227,169,63,0.16);">ETB 180 avg</div>
+      </div>
+
+      <div class="info-strip txt-dim">
+        <div class="it"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Z"/></svg><span>Lalibela · 0.8 km</span></div>
+        <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>20–30 min</span></div>
+      </div>
+
+      <div class="glass hours-ticket txt-primary">
+        <div class="ht-status green"><div class="ht-diamond"></div>Open now</div>
+        <div class="ht-div"></div>
+        <div class="ht-time txt-dim">Closes 10:00 PM</div>
+      </div>
+
+      <div class="menu-tabs glass-none">
+        <div class="glass menu-tab selected txt-primary">Popular</div>
+        <div class="glass menu-tab txt-primary">Main dishes</div>
+        <div class="glass menu-tab txt-primary">Vegetarian</div>
+        <div class="glass menu-tab txt-primary">Drinks</div>
+        <div class="glass menu-tab txt-primary">Desserts</div>
+      </div>
+
+      <div class="menu-section-title txt-primary">Popular</div>
+
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <div class="mi-name">Doro Wat <span class="mi-badge" style="background:rgba(224,131,97,0.18); color:#E08361;">Spicy</span></div>
+          <div class="mi-desc txt-dim">Slow-cooked chicken in berbere sauce, served with injera and a boiled egg.</div>
+          <div class="mi-bottom">
+            <div class="mi-price">ETB 320</div>
+            <div class="glass mi-add gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+          </div>
+        </div>
+        <div class="mi-thumb"></div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <div class="mi-name">Tibs</div>
+          <div class="mi-desc txt-dim">Sautéed beef with onions, peppers, and rosemary, served sizzling.</div>
+          <div class="mi-bottom">
+            <div class="mi-price">ETB 280</div>
+            <div class="glass qty-stepper txt-primary">
+              <div class="glass qbtn txt-primary"><svg viewBox="0 0 256 256" fill="currentColor"><rect x="40" y="120" width="176" height="16" rx="4"/></svg></div>
+              <div class="qn">2</div>
+              <div class="glass qbtn gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+            </div>
+          </div>
+        </div>
+        <div class="mi-thumb" style="background:linear-gradient(135deg,#4a3320,#2a1d12);"></div>
+      </div>
+
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <div class="mi-name">Shiro <span class="mi-badge" style="background:rgba(111,194,155,0.18); color:#6FC29B;">Vegetarian</span></div>
+          <div class="mi-desc txt-dim">Spiced chickpea stew, a fasting-season staple, served with injera.</div>
+          <div class="mi-bottom">
+            <div class="mi-price">ETB 210</div>
+            <div class="glass mi-add gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+          </div>
+        </div>
+        <div class="mi-thumb" style="background:linear-gradient(135deg,#334a4a,#141d1d);"></div>
+      </div>
+
+      <div class="menu-section-title txt-primary">Drinks</div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <div class="mi-name">Ethiopian Coffee Ceremony</div>
+          <div class="mi-desc txt-dim">Freshly roasted beans, brewed in a jebena, served in 3 rounds.</div>
+          <div class="mi-bottom">
+            <div class="mi-price">ETB 120</div>
+            <div class="glass mi-add gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-item-info">
+          <div class="mi-name">Tej (Honey Wine)</div>
+          <div class="mi-desc txt-dim">Traditional fermented honey wine, served chilled.</div>
+          <div class="mi-bottom">
+            <div class="mi-price">ETB 150</div>
+            <div class="glass mi-add gold"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v72a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V48a8,8,0,0,1,16,0v72h80A8,8,0,0,1,224,128Z"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass cart-bar txt-primary">
+    <div class="cart-info">
+      <div class="ci-count txt-dim">3 items</div>
+      <div class="ci-amt gold">ETB 840</div>
+    </div>
+    <div class="cart-cta">
+      View Cart
+      <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="24"><polyline points="96,48 176,128 96,208"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('selected'));
+      tab.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

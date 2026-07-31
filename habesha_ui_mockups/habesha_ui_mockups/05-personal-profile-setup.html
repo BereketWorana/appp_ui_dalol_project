@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 05 — Personal Profile Setup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative; box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,180,90,0.5), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(120,90,220,0.4), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(60,180,140,0.35), transparent 55%),
+      linear-gradient(160deg, #2a2130, #14101a 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,205,145,0.75), transparent 45%),
+      radial-gradient(circle at 80% 30%, rgba(165,145,255,0.5), transparent 50%),
+      radial-gradient(circle at 50% 85%, rgba(125,220,180,0.5), transparent 55%),
+      linear-gradient(160deg, #f3eee4, #e8ddc9 75%);
+  }
+  .status{ position:relative; z-index:5; display:flex; justify-content:space-between; padding:16px 24px 0; font-size:13px; font-weight:700; color:#F4EEE0; }
+  .stage.light .status{ color:#1c1710; }
+
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+
+  .txt-primary{ color:#fff; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(255,255,255,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(255,255,255,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+
+  .content{ position:relative; z-index:2; height:100%; padding:0 26px; overflow-y:auto; }
+  .content::-webkit-scrollbar{ display:none; }
+  .back-btn{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:20px 0 0; }
+
+  .hero-block{ margin:22px 0 22px; }
+  .step-tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:100px; font-size:10.5px; font-weight:700; margin-bottom:16px; }
+  .step-tag .dot{ width:5px; height:5px; border-radius:50%; background:#E3A93F; }
+  h2.title{ font-family:'Fraunces'; font-style:italic; font-size:25px; font-weight:600; margin-bottom:10px; line-height:1.2; }
+  .desc{ font-size:13.5px; line-height:1.55; max-width:290px; }
+
+  /* Avatar picker */
+  .avatar-row{ display:flex; justify-content:center; margin-bottom:26px; }
+  .avatar-wrap{ position:relative; width:92px; height:92px; }
+  .avatar-circle{
+    width:92px; height:92px; border-radius:50%; overflow:hidden;
+    background:linear-gradient(145deg,#E3A93F,#c47f2a);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces'; font-size:34px; font-weight:700; color:#15120E;
+    border:2px solid rgba(255,255,255,0.3);
+  }
+  .stage.light .avatar-circle{ border-color:rgba(28,23,16,0.15); }
+  .avatar-edit{
+    position:absolute; bottom:-2px; right:-2px; width:32px; height:32px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .avatar-edit svg{ width:15px; height:15px; }
+
+  .field-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
+  .field-block{ margin-bottom:18px; }
+  .text-field{ display:flex; align-items:center; border-radius:16px; padding:15px 16px; }
+  .text-field input{ flex:1; background:none; border:none; outline:none; font-size:14.5px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .text-field input::placeholder{ color:inherit; opacity:0.35; font-weight:500; }
+  .text-field .count{ font-size:10.5px; }
+
+  .dob-field{ display:flex; align-items:center; border-radius:16px; padding:15px 16px; gap:6px; }
+  .dob-field input{ background:none; border:none; outline:none; font-size:14.5px; font-weight:600; font-family:'Inter'; color:inherit; text-align:center; }
+  .dob-field input::placeholder{ color:inherit; opacity:0.35; font-weight:500; }
+  .dob-field .dob-day{ width:26px; }
+  .dob-field .dob-month{ width:30px; }
+  .dob-field .dob-year{ width:48px; }
+  .dob-sep{ opacity:0.35; font-weight:600; }
+
+  .gender-row{ display:flex; gap:8px; }
+  .chip{ flex:1; text-align:center; padding:12px 8px; border-radius:14px; font-size:12.5px; font-weight:700; }
+  .chip.selected{ border:1.5px solid #E3A93F !important; }
+
+  .cta-glass{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:16px; border-radius:100px;
+    background:rgba(227,169,63,0.88);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.4);
+    border-top-color:rgba(255,255,255,0.7);
+    box-shadow:0 10px 26px rgba(227,169,63,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+    color:#15120E; font-weight:800; font-size:15px;
+    margin-top:6px; margin-bottom:14px;
+  }
+  .cta-glass svg{ width:16px; height:16px; }
+
+  .skip-note{ text-align:center; font-size:12px; padding-bottom:20px; }
+  .skip-note b{ font-weight:700; text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<h1>Screen 05 — Personal Profile Setup</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <div class="status"><span>9:41</span><span>••• 4G</span></div>
+
+  <div class="content">
+    <div class="glass back-btn txt-primary">
+      <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg>
+    </div>
+
+    <div class="hero-block">
+      <div class="glass step-tag txt-primary"><span class="dot"></span>Final step</div>
+      <h2 class="title txt-primary">Set up your profile</h2>
+      <p class="desc txt-dim">Just the basics — you can add more anytime from Settings.</p>
+    </div>
+
+    <div class="avatar-row">
+      <div class="avatar-wrap">
+        <div class="avatar-circle">SB</div>
+        <div class="glass avatar-edit txt-primary">
+          <svg viewBox="0 0 256 256" fill="currentColor"><path d="M172.4,68.6l-14-14a16,16,0,0,0-22.6,0L48,141.4V184h42.6l87.8-87.8A16,16,0,0,0,172.4,68.6ZM82.7,168H64V149.3l64-64L146.7,104ZM160,93.3,146.7,80l12-12L172,81.3Z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label txt-faint">Full name</div>
+      <div class="glass text-field txt-primary">
+        <input type="text" placeholder="e.g. Selam Bekele" value="Selam Bekele">
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label txt-faint">Username</div>
+      <div class="glass text-field txt-primary">
+        <input type="text" placeholder="@selam" value="@selamb">
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label txt-faint">Date of birth</div>
+      <div class="glass dob-field txt-primary">
+        <input type="text" class="dob-day" placeholder="DD" value="14">
+        <span class="dob-sep">/</span>
+        <input type="text" class="dob-month" placeholder="MM" value="03">
+        <span class="dob-sep">/</span>
+        <input type="text" class="dob-year" placeholder="YYYY" value="1998">
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label txt-faint">Gender <span class="txt-faint" style="text-transform:none;font-weight:500;">(optional)</span></div>
+      <div class="gender-row">
+        <div class="glass chip txt-primary">Female</div>
+        <div class="glass chip txt-primary selected">Male</div>
+        <div class="glass chip txt-dim">Skip</div>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label txt-faint">City</div>
+      <div class="glass text-field txt-primary">
+        <input type="text" placeholder="e.g. Addis Ababa" value="Addis Ababa">
+        <svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" style="opacity:0.4;"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132,83.4,134.4a8,8,0,0,0,9.2,0C136,236,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,120a32,32,0,1,1,32-32A32,32,0,0,1,128,136Z"/></svg>
+      </div>
+    </div>
+
+    <div class="cta-glass">
+      Finish Setup
+      <svg viewBox="0 0 256 256" fill="#15120E"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+    </div>
+
+    <div class="skip-note txt-dim"><b class="gold">Skip for now</b> — set up later</div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+
+  document.querySelectorAll('.gender-row .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.gender-row .chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>
