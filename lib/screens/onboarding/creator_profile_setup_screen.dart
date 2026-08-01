@@ -73,7 +73,7 @@ class _CreatorProfileSetupScreenState
                   style: GoogleFonts.inter(
                     fontSize: 13.5,
                     height: 1.55,
-                    color: _cream.withOpacity(0.6),
+                    color: _cream.withValues(alpha: 0.6),
                   ),
                 ),
               ),
@@ -140,7 +140,7 @@ class _CreatorProfileSetupScreenState
                             style: GoogleFonts.inter(
                               fontSize: 11.5,
                               height: 1.55,
-                              color: _cream.withOpacity(0.6),
+                              color: _cream.withValues(alpha: 0.6),
                             ),
                           ),
                         ],
@@ -159,9 +159,9 @@ class _CreatorProfileSetupScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    color: _gold.withOpacity(0.88),
+                    color: _gold.withValues(alpha: 0.88),
                     borderRadius: BorderRadius.circular(100),
-                    border: Border.all(color: Colors.white.withOpacity(0.4)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -188,7 +188,7 @@ class _CreatorProfileSetupScreenState
                   },
                   child: RichText(
                     text: TextSpan(
-                      style: GoogleFonts.inter(fontSize: 12, color: _cream.withOpacity(0.6)),
+                      style: GoogleFonts.inter(fontSize: 12, color: _cream.withValues(alpha: 0.6)),
                       children: [
                         const TextSpan(text: 'Not ready? '),
                         TextSpan(
@@ -228,7 +228,7 @@ class _CreatorProfileSetupScreenState
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: _gold.withOpacity(0.16),
+                color: _gold.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, size: 19, color: _gold),
@@ -249,7 +249,7 @@ class _CreatorProfileSetupScreenState
                   const SizedBox(height: 1),
                   Text(
                     subtitle,
-                    style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withOpacity(0.6)),
+                    style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withValues(alpha: 0.6)),
                   ),
                 ],
               ),
@@ -262,7 +262,7 @@ class _CreatorProfileSetupScreenState
                 shape: BoxShape.circle,
                 color: isSelected ? _gold : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? _gold : Colors.white.withOpacity(0.3),
+                  color: isSelected ? _gold : Colors.white.withValues(alpha: 0.3),
                   width: 1.5,
                 ),
               ),
@@ -298,7 +298,7 @@ class _CreatorProfileSetupScreenState
           fontSize: 11.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.06,
-          color: _cream.withOpacity(0.42),
+          color: _cream.withValues(alpha: 0.42),
         ),
       ),
     );
@@ -336,9 +336,9 @@ class _CreatorProfileSetupScreenState
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.22)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(icon, color: iconColor ?? _cream, size: 15),
           ),
@@ -359,9 +359,9 @@ class _CreatorProfileSetupScreenState
         child: Container(
           padding: padding ?? const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withOpacity(0.22)),
+            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: child,
         ),

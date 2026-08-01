@@ -16,7 +16,6 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
   static const _gold = Color(0xFFE3A93F);
   static const _bgDark = Color(0xFF0A0A0A);
   static const _cream = Color(0xFFF4EEE0);
-  static const _green = Color(0xFF6FC29B);
 
   late Hotel hotel;
 
@@ -86,7 +85,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
   Widget _sheet() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
+        color: Colors.white.withValues(alpha: 0.06),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       ),
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 0),
@@ -98,7 +97,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
               width: 36, height: 4,
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(100),
               ),
             ),
@@ -116,7 +115,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(color: _gold.withOpacity(0.16), borderRadius: BorderRadius.circular(100)),
+                      decoration: BoxDecoration(color: _gold.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(100)),
                       child: Text('Verified business',
                           style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w800, color: _gold)),
                     ),
@@ -129,7 +128,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                   Text('${hotel.rating}',
                       style: GoogleFonts.fraunces(fontSize: 20, fontWeight: FontWeight.w700, color: _gold)),
                   Text('${hotel.reviewCount} reviews',
-                      style: GoogleFonts.inter(fontSize: 10, color: _cream.withOpacity(0.6))),
+                      style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
                 ],
               ),
             ],
@@ -137,11 +136,11 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Icon(Icons.location_on_outlined, size: 13, color: _cream.withOpacity(0.5)),
+              Icon(Icons.location_on_outlined, size: 13, color: _cream.withValues(alpha: 0.5)),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(hotel.address,
-                    style: GoogleFonts.inter(fontSize: 12, color: _cream.withOpacity(0.6))),
+                    style: GoogleFonts.inter(fontSize: 12, color: _cream.withValues(alpha: 0.6))),
               ),
             ],
           ),
@@ -159,7 +158,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
           Text('About', style: GoogleFonts.fraunces(fontSize: 16.5, fontWeight: FontWeight.w600, color: _cream)),
           const SizedBox(height: 10),
           Text(hotel.description,
-              style: GoogleFonts.inter(fontSize: 13, height: 1.6, color: _cream.withOpacity(0.6))),
+              style: GoogleFonts.inter(fontSize: 13, height: 1.6, color: _cream.withValues(alpha: 0.6))),
           const SizedBox(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -175,9 +174,9 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
               width: (MediaQuery.of(context).size.width - 44 - 16) / 2,
               child: Row(
                 children: [
-                  Icon(_amenityIcon(a), size: 16, color: _cream.withOpacity(0.7)),
+                  Icon(_amenityIcon(a), size: 16, color: _cream.withValues(alpha: 0.7)),
                   const SizedBox(width: 9),
-                  Expanded(child: Text(a, style: GoogleFonts.inter(fontSize: 12, color: _cream.withOpacity(0.85)))),
+                  Expanded(child: Text(a, style: GoogleFonts.inter(fontSize: 12, color: _cream.withValues(alpha: 0.85)))),
                 ],
               ),
             )).toList(),
@@ -244,7 +243,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                   Text(room.name, style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w700, color: _cream)),
                   const SizedBox(height: 2),
                   Text('Sleeps ${room.sleeps} · ${room.roomsAvailable} rooms left',
-                      style: GoogleFonts.inter(fontSize: 11, color: _cream.withOpacity(0.6))),
+                      style: GoogleFonts.inter(fontSize: 11, color: _cream.withValues(alpha: 0.6))),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -252,11 +251,11 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                       RichText(text: TextSpan(children: [
                         TextSpan(text: 'ETB ${room.pricePerNight.toStringAsFixed(0)}',
                             style: GoogleFonts.fraunces(fontSize: 16, fontWeight: FontWeight.w700, color: _cream)),
-                        TextSpan(text: ' /night', style: GoogleFonts.inter(fontSize: 10, color: _cream.withOpacity(0.6))),
+                        TextSpan(text: ' /night', style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
                       ])),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                        decoration: BoxDecoration(color: _gold.withOpacity(0.16), borderRadius: BorderRadius.circular(100)),
+                        decoration: BoxDecoration(color: _gold.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(100)),
                         child: Text('Select', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w800, color: _gold)),
                       ),
                     ],
@@ -283,7 +282,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                 size: 11, color: _gold,
               ))),
               const SizedBox(height: 4),
-              Text('${hotel.reviewCount} reviews', style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withOpacity(0.42))),
+              Text('${hotel.reviewCount} reviews', style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withValues(alpha: 0.42))),
             ],
           ),
           const SizedBox(width: 16),
@@ -295,7 +294,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                   padding: const EdgeInsets.only(bottom: 5),
                   child: Row(
                     children: [
-                      SizedBox(width: 10, child: Text('$star', style: GoogleFonts.inter(fontSize: 9.5, color: _cream.withOpacity(0.42)))),
+                      SizedBox(width: 10, child: Text('$star', style: GoogleFonts.inter(fontSize: 9.5, color: _cream.withValues(alpha: 0.42)))),
                       const SizedBox(width: 6),
                       Expanded(
                         child: ClipRRect(
@@ -303,7 +302,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                           child: LinearProgressIndicator(
                             value: pct,
                             minHeight: 5,
-                            backgroundColor: Colors.white.withOpacity(0.1),
+                            backgroundColor: Colors.white.withValues(alpha: 0.1),
                             valueColor: const AlwaysStoppedAnimation(_gold),
                           ),
                         ),
@@ -331,15 +330,15 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
                 RichText(text: TextSpan(children: [
                   TextSpan(text: 'ETB ${hotel.pricePerNight.toStringAsFixed(0)}',
                       style: GoogleFonts.fraunces(fontSize: 19, fontWeight: FontWeight.w700, color: _gold)),
-                  TextSpan(text: ' /night', style: GoogleFonts.inter(fontSize: 10, color: _cream.withOpacity(0.6))),
+                  TextSpan(text: ' /night', style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
                 ])),
-                Text('Free cancellation until Sep 11', style: GoogleFonts.inter(fontSize: 10, color: _cream.withOpacity(0.42))),
+                Text('Free cancellation until Sep 11', style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.42))),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-            decoration: BoxDecoration(color: _gold.withOpacity(0.9), borderRadius: BorderRadius.circular(100)),
+            decoration: BoxDecoration(color: _gold.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(100)),
             child: Row(
               children: [
                 Text('Book Now', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
@@ -363,9 +362,9 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
           child: Container(
             width: 38, height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.22)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(icon, color: iconColor ?? _cream, size: 15),
           ),
@@ -382,9 +381,9 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
         child: Container(
           padding: padding ?? const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.22)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: child,
         ),

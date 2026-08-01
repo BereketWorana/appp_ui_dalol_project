@@ -41,7 +41,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                     child: _glassBox(
                       child: Row(
                         children: [
-                          Icon(Icons.search, color: _cream.withOpacity(0.5), size: 15),
+                          Icon(Icons.search, color: _cream.withValues(alpha: 0.5), size: 15),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
@@ -51,7 +51,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                                 Text('Lalibela',
                                     style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: _cream)),
                                 Text('Sep 12-15 · 2 guests · 1 room',
-                                    style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withOpacity(0.6))),
+                                    style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withValues(alpha: 0.6))),
                               ],
                             ),
                           ),
@@ -69,7 +69,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _filters.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, i) {
                     final selected = i == _selectedFilter;
                     return GestureDetector(
@@ -92,7 +92,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('${mockHotels.length} hotels in Lalibela',
-                      style: GoogleFonts.inter(fontSize: 12, color: _cream.withOpacity(0.6))),
+                      style: GoogleFonts.inter(fontSize: 12, color: _cream.withValues(alpha: 0.6))),
                   Text('Price ↓', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: _cream)),
                 ],
               ),
@@ -133,7 +133,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                       }),
                       child: CircleAvatar(
                         radius: 15,
-                        backgroundColor: Colors.black.withOpacity(0.35),
+                        backgroundColor: Colors.black.withValues(alpha: 0.35),
                         child: Icon(favorited ? Icons.favorite : Icons.favorite_border,
                             color: favorited ? _gold : Colors.white, size: 15),
                       ),
@@ -162,7 +162,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(hotel.address, style: GoogleFonts.inter(fontSize: 11.5, color: _cream.withOpacity(0.6))),
+                    Text(hotel.address, style: GoogleFonts.inter(fontSize: 11.5, color: _cream.withValues(alpha: 0.6))),
                     const SizedBox(height: 10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,7 +174,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                                 style: GoogleFonts.fraunces(fontSize: 18, fontWeight: FontWeight.w700, color: _cream)),
                             TextSpan(
                                 text: ' /night',
-                                style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withOpacity(0.6))),
+                                style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withValues(alpha: 0.6))),
                           ]),
                         ),
                         Text('${hotel.reviewCount} reviews',
@@ -202,9 +202,9 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
           child: Container(
             width: 38, height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.22)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(icon, color: _cream, size: 16),
           ),
@@ -221,9 +221,9 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
         child: Container(
           padding: padding ?? const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: color ?? Colors.white.withOpacity(0.12),
+            color: color ?? Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(22),
-            border: color == null ? Border.all(color: Colors.white.withOpacity(0.22)) : null,
+            border: color == null ? Border.all(color: Colors.white.withValues(alpha: 0.22)) : null,
           ),
           child: child,
         ),

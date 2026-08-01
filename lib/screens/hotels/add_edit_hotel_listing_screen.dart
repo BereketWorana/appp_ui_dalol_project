@@ -73,7 +73,7 @@ class _AddEditHotelListingScreenState
                   center: const Alignment(-0.5, -0.7),
                   radius: 1.2,
                   colors: [
-                    _gold.withOpacity(0.18),
+                    _gold.withValues(alpha: 0.18),
                     Colors.transparent,
                   ],
                 ),
@@ -169,7 +169,7 @@ class _AddEditHotelListingScreenState
           "This is what guests see when they search Lalibela hotels.",
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: _cream.withOpacity(0.6),
+            color: _cream.withValues(alpha: 0.6),
           ),
         ),
       ],
@@ -188,7 +188,7 @@ class _AddEditHotelListingScreenState
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.06,
-              color: _cream.withOpacity(0.42),
+              color: _cream.withValues(alpha: 0.42),
             ),
           ),
           if (trailing != null)
@@ -235,14 +235,14 @@ class _AddEditHotelListingScreenState
               border: filled
                   ? null
                   : Border.all(
-                      color: _cream.withOpacity(0.25),
+                      color: _cream.withValues(alpha: 0.25),
                       width: 1.5,
                     ),
             ),
             child: Center(
               child: Icon(
                 filled ? Icons.photo_camera_outlined : Icons.add,
-                color: _cream.withOpacity(filled ? 0.5 : 0.8),
+                color: _cream.withValues(alpha: filled ? 0.5 : 0.8),
                 size: filled ? 22 : 18,
               ),
             ),
@@ -255,7 +255,7 @@ class _AddEditHotelListingScreenState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: _gold.withOpacity(0.9),
+                color: _gold.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Text(
@@ -284,13 +284,13 @@ class _AddEditHotelListingScreenState
                   fontSize: 14, fontWeight: FontWeight.w600, color: _cream),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: TextStyle(color: _cream.withOpacity(0.35)),
+                hintStyle: TextStyle(color: _cream.withValues(alpha: 0.35)),
                 border: InputBorder.none,
               ),
             ),
           ),
           if (trailingIcon != null)
-            Icon(trailingIcon, color: _cream.withOpacity(0.4), size: 16),
+            Icon(trailingIcon, color: _cream.withValues(alpha: 0.4), size: 16),
         ],
       ),
     );
@@ -349,7 +349,7 @@ class _AddEditHotelListingScreenState
               style: GoogleFonts.inter(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: selected ? _cream : _cream.withOpacity(0.7),
+                color: selected ? _cream : _cream.withValues(alpha: 0.7),
               ),
             ),
           ),
@@ -364,7 +364,7 @@ class _AddEditHotelListingScreenState
         children: [
           Text('ETB',
               style: GoogleFonts.inter(
-                  fontSize: 13, fontWeight: FontWeight.w800, color: _cream.withOpacity(0.5))),
+                  fontSize: 13, fontWeight: FontWeight.w800, color: _cream.withValues(alpha: 0.5))),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -377,7 +377,7 @@ class _AddEditHotelListingScreenState
           ),
           Text('/ night',
               style: GoogleFonts.inter(
-                  fontSize: 11, fontWeight: FontWeight.w600, color: _cream.withOpacity(0.5))),
+                  fontSize: 11, fontWeight: FontWeight.w600, color: _cream.withValues(alpha: 0.5))),
         ],
       ),
     );
@@ -401,11 +401,11 @@ class _AddEditHotelListingScreenState
                 const SizedBox(height: 4),
                 Text('A one-night charge applies for cancellations inside 24 hours or no-shows.',
                     style: GoogleFonts.inter(
-                        fontSize: 11.5, color: _cream.withOpacity(0.6))),
+                        fontSize: 11.5, color: _cream.withValues(alpha: 0.6))),
                 const SizedBox(height: 8),
                 Text('Platform fee: 10% + 15% VAT on commission · Payout 48h after check-in',
                     style: GoogleFonts.inter(
-                        fontSize: 10.5, color: _cream.withOpacity(0.42))),
+                        fontSize: 10.5, color: _cream.withValues(alpha: 0.42))),
                 const SizedBox(height: 6),
                 Text('Change policy',
                     style: GoogleFonts.inter(
@@ -437,11 +437,11 @@ class _AddEditHotelListingScreenState
                   const SizedBox(height: 2),
                   Text(room['meta']!,
                       style: GoogleFonts.inter(
-                          fontSize: 11.5, color: _cream.withOpacity(0.6))),
+                          fontSize: 11.5, color: _cream.withValues(alpha: 0.6))),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: _cream.withOpacity(0.6), size: 18),
+            Icon(Icons.chevron_right, color: _cream.withValues(alpha: 0.6), size: 18),
           ],
         ),
       ),
@@ -462,7 +462,7 @@ class _AddEditHotelListingScreenState
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _gold.withOpacity(0.5), width: 1.5, style: BorderStyle.solid),
+          border: Border.all(color: _gold.withValues(alpha: 0.5), width: 1.5, style: BorderStyle.solid),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -487,7 +487,7 @@ class _AddEditHotelListingScreenState
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 15),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-              side: BorderSide(color: _cream.withOpacity(0.25), width: 1.5),
+              side: BorderSide(color: _cream.withValues(alpha: 0.25), width: 1.5),
             ),
             child: Text('Save Draft',
                 style: GoogleFonts.inter(
@@ -536,9 +536,9 @@ class _AddEditHotelListingScreenState
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withOpacity(0.22)),
+            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: child,
         ),
@@ -557,9 +557,9 @@ class _AddEditHotelListingScreenState
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.22)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(icon, color: _cream, size: 15),
           ),
@@ -587,7 +587,7 @@ class _AddEditHotelListingScreenState
             style: GoogleFonts.inter(
               fontSize: dim ? 10.5 : 10.5,
               fontWeight: FontWeight.w700,
-              color: dim ? _cream.withOpacity(0.6) : _cream,
+              color: dim ? _cream.withValues(alpha: 0.6) : _cream,
             ),
           ),
         ],

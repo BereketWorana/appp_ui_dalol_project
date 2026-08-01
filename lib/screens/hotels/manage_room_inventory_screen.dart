@@ -69,7 +69,7 @@ class _ManageRoomInventoryScreenState
                   style: GoogleFonts.fraunces(fontStyle: FontStyle.italic, fontSize: 23, fontWeight: FontWeight.w600, color: _cream)),
               const SizedBox(height: 8),
               Text("Set how many rooms of this type you have, nightly price, and when they're bookable.",
-                  style: GoogleFonts.inter(fontSize: 13, color: _cream.withOpacity(0.6))),
+                  style: GoogleFonts.inter(fontSize: 13, color: _cream.withValues(alpha: 0.6))),
               const SizedBox(height: 22),
               _label('Room name'),
               _textField('Standard Room'),
@@ -109,7 +109,7 @@ class _ManageRoomInventoryScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Weekend pricing', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w700, color: _cream)),
-                          Text('Charge a different rate Fri–Sat', style: GoogleFonts.inter(fontSize: 11, color: _cream.withOpacity(0.6))),
+                          Text('Charge a different rate Fri–Sat', style: GoogleFonts.inter(fontSize: 11, color: _cream.withValues(alpha: 0.6))),
                         ],
                       ),
                     ),
@@ -143,13 +143,13 @@ class _ManageRoomInventoryScreenState
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _week.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 6),
+                  separatorBuilder: (_, _) => const SizedBox(width: 6),
                   itemBuilder: (context, i) => _dayCard(i),
                 ),
               ),
               const SizedBox(height: 8),
               Text('Tap a day to block it for maintenance or private use.',
-                  style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withOpacity(0.42))),
+                  style: GoogleFonts.inter(fontSize: 10.5, color: _cream.withValues(alpha: 0.42))),
               const SizedBox(height: 20),
               _label('This month at a glance'),
               Row(
@@ -170,7 +170,7 @@ class _ManageRoomInventoryScreenState
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                        side: BorderSide(color: _cream.withOpacity(0.25), width: 1.5),
+                        side: BorderSide(color: _cream.withValues(alpha: 0.25), width: 1.5),
                       ),
                       child: Text('Cancel', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: _cream)),
                     ),
@@ -227,13 +227,13 @@ class _ManageRoomInventoryScreenState
           width: 44,
           child: Column(
             children: [
-              Text(day['dow'], style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w700, color: _cream.withOpacity(0.5))),
+              Text(day['dow'], style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w700, color: _cream.withValues(alpha: 0.5))),
               const SizedBox(height: 4),
               Text(day['day'], style: GoogleFonts.fraunces(fontSize: 15, fontWeight: FontWeight.w700, color: _cream)),
               const SizedBox(height: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(color: color.withOpacity(0.2), borderRadius: BorderRadius.circular(100)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(100)),
                 child: Text(day['label'], style: GoogleFonts.inter(fontSize: 8, fontWeight: FontWeight.w800, color: color)),
               ),
             ],
@@ -251,7 +251,7 @@ class _ManageRoomInventoryScreenState
           children: [
             Text(num, style: GoogleFonts.fraunces(fontSize: 22, fontWeight: FontWeight.w700, color: color)),
             const SizedBox(height: 2),
-            Text(label.toUpperCase(), style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: _cream.withOpacity(0.42))),
+            Text(label.toUpperCase(), style: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700, color: _cream.withValues(alpha: 0.42))),
           ],
         ),
       ),
@@ -264,7 +264,7 @@ class _ManageRoomInventoryScreenState
       children: [
         Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 5),
-        Text(label, style: GoogleFonts.inter(fontSize: 10, color: _cream.withOpacity(0.6))),
+        Text(label, style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
       ],
     );
   }
@@ -288,7 +288,7 @@ class _ManageRoomInventoryScreenState
       onTap: onTap,
       child: Container(
         width: 28, height: 28,
-        decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(9)),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(9)),
         child: Icon(icon, size: 12, color: _cream),
       ),
     );
@@ -298,7 +298,7 @@ class _ManageRoomInventoryScreenState
     return _glassBox(
       child: Row(
         children: [
-          Text('ETB', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: _cream.withOpacity(0.5))),
+          Text('ETB', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: _cream.withValues(alpha: 0.5))),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -308,7 +308,7 @@ class _ManageRoomInventoryScreenState
               decoration: const InputDecoration(border: InputBorder.none),
             ),
           ),
-          Text('/ night', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: _cream.withOpacity(0.5))),
+          Text('/ night', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w600, color: _cream.withValues(alpha: 0.5))),
         ],
       ),
     );
@@ -329,7 +329,7 @@ class _ManageRoomInventoryScreenState
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(text.toUpperCase(),
-          style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.06, color: _cream.withOpacity(0.42))),
+          style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0.06, color: _cream.withValues(alpha: 0.42))),
     );
   }
 
@@ -357,9 +357,9 @@ class _ManageRoomInventoryScreenState
           child: Container(
             width: 38, height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.22)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: Icon(icon, color: iconColor ?? _cream, size: 15),
           ),
@@ -376,9 +376,9 @@ class _ManageRoomInventoryScreenState
         child: Container(
           padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.12),
+            color: Colors.white.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withOpacity(0.22)),
+            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
           ),
           child: child,
         ),
