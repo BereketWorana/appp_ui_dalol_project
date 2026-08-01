@@ -115,7 +115,7 @@ class _ManageRoomInventoryScreenState
                     ),
                     Switch(
                       value: _weekendPricing,
-                      activeColor: _gold,
+                      activeThumbColor: _gold,
                       onChanged: (v) => setState(() => _weekendPricing = v),
                     ),
                   ],
