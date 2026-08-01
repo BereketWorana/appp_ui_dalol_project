@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../screens/business/business_kyc_upload_screen.dart';
 import '../screens/business/business_profile_setup_screen.dart';
 import '../screens/discovery/discover_home_screen.dart';
+import '../screens/discovery/search_autocomplete_screen.dart';
+import '../screens/discovery/search_results_screen.dart';
 import '../screens/onboarding/otp_verification_screen.dart';
 import '../screens/onboarding/personal_profile_setup_screen.dart';
 import '../screens/onboarding/phone_entry_screen.dart';
 import '../screens/onboarding/role_selection_screen.dart';
 import '../screens/onboarding/splash_screen.dart';
+import '../screens/hotels/hotel_detail_screen.dart';
 
 /// Centralized route paths.
 abstract final class AppRoutes {
@@ -20,6 +23,9 @@ abstract final class AppRoutes {
   static const businessKycUpload = '/business-kyc-upload';
   static const businessProfileSetup = '/business-profile-setup';
   static const discoverHome = '/discover';
+  static const search = '/search';
+  static const searchResults = '/search/results';
+  static const hotelDetail = '/hotel/:id';
 }
 
 Page<void> _fadeSlideTransition(BuildContext context, GoRouterState state, Widget child) {
@@ -87,10 +93,41 @@ final GoRouter appRouter = GoRouter(
       name: 'business-profile-setup',
       pageBuilder: (context, state) => _fadeSlideTransition(context, state, const BusinessProfileSetupScreen()),
     ),
+    // Discover / Home
     GoRoute(
       path: AppRoutes.discoverHome,
       name: 'discover',
-      pageBuilder: (context, state) => _fadeSlideTransition(context, state, const DiscoverHomeScreen()),
+      pageBuilder: (context, state) {
+        // If a query param is present, show the SearchResultsScreen with the query
+        final q = state.queryParams['query'];
+        if (q != null && q.isNotEmpty) {
+          return _fadeSlideTransition(context, state, SearchResultsScreen(query: q));
+        }
+        return _fadeSlideTransition(context, state, const DiscoverHomeScreen());
+      },
+    ),
+    // Search screens
+    GoRoute(
+      path: AppRoutes.search,
+      name: 'search',
+      pageBuilder: (context, state) => _fadeSlideTransition(context, state, const SearchAutocompleteScreen()),
+    ),
+    GoRoute(
+      path: AppRoutes.searchResults,
+      name: 'search-results',
+      pageBuilder: (context, state) {
+        final q = state.queryParams['query'] ?? '';
+        return _fadeSlideTransition(context, state, SearchResultsScreen(query: q));
+      },
+    ),
+    // Hotel detail route expects :id param
+    GoRoute(
+      path: '/hotel/:id',
+      name: 'hotel-detail',
+      pageBuilder: (context, state) {
+        final id = state.params['id'] ?? '';
+        return _fadeSlideTransition(context, state, HotelDetailScreen(hotelId: id));
+      },
     ),
   ],
 );
