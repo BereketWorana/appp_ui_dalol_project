@@ -1,9 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/hotel.dart';
-
 class HotelDetailScreen extends ConsumerStatefulWidget {
   final String hotelId;
   const HotelDetailScreen({super.key, required this.hotelId});
@@ -67,7 +67,7 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+              _circleBtn(Icons.arrow_back, () => context.pop()),
               Row(
                 children: [
                   _circleBtn(Icons.share_outlined, () {}),
@@ -190,7 +190,10 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Reviews', style: GoogleFonts.fraunces(fontSize: 16.5, fontWeight: FontWeight.w600, color: _cream)),
-              Text('See all ${hotel.reviewCount}', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: _gold)),
+              GestureDetector(
+                onTap: () => context.push('/reviews/hotel/${hotel.id}'),
+                child: Text('See all ${hotel.reviewCount}', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w700, color: _gold)),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -339,12 +342,15 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
             decoration: BoxDecoration(color: _gold.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(100)),
-            child: Row(
-              children: [
-                Text('Book Now', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
-                const SizedBox(width: 6),
-                const Icon(Icons.arrow_forward, size: 13, color: Color(0xFF15120E)),
-              ],
+            child: GestureDetector(
+              onTap: () => context.push('/booking/${hotel.id}'),
+              child: Row(
+                children: [
+                  Text('Book Now', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward, size: 13, color: Color(0xFF15120E)),
+                ],
+              ),
             ),
           ),
         ],

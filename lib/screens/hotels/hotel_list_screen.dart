@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/hotel.dart';
 
@@ -35,7 +36,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
             children: [
               Row(
                 children: [
-                  _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+                  _circleBtn(Icons.arrow_back, () => context.pop()),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _glassBox(
@@ -110,7 +111,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: GestureDetector(
-        onTap: () => Navigator.of(context).pushNamed('/hotel/${hotel.id}'),
+        onTap: () => context.go('/hotel/${hotel.id}'),
         child: _glassBox(
           padding: EdgeInsets.zero,
           child: Column(

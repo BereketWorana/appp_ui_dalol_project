@@ -1,13 +1,9 @@
-```dart
-name: lib/screens/discovery/search_autocomplete_screen.dart
-```dart
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../theme/theme.dart';
 import '../../widgets/widgets.dart';
-import '../hotels/hotel_detail_screen.dart';
 
 class SearchAutocompleteScreen extends StatefulWidget {
   const SearchAutocompleteScreen({super.key});
@@ -55,7 +51,7 @@ class _SearchAutocompleteScreenState extends State<SearchAutocompleteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dim = Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
+    final dim = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
 
     return Scaffold(
       appBar: AppBar(
@@ -90,7 +86,7 @@ class _SearchAutocompleteScreenState extends State<SearchAutocompleteScreen> {
                 Expanded(
                   child: ListView.separated(
                     itemCount: _filtered.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final v = _filtered[index];
                       return ListTile(

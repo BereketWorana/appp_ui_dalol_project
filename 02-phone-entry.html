@@ -67,10 +67,33 @@
 
   .field-label{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px; }
   .phone-field{ display:flex; align-items:center; gap:0; border-radius:18px; margin-bottom:8px; overflow:hidden; }
-  .country-seg{ display:flex; align-items:center; gap:6px; padding:17px 14px; font-size:14.5px; font-weight:700; border-right:1px solid rgba(255,255,255,0.15); }
+  .country-seg{ display:flex; align-items:center; gap:7px; padding:17px 12px 17px 14px; font-size:14.5px; font-weight:700; border-right:1px solid rgba(255,255,255,0.15); cursor:pointer; }
   .stage.light .country-seg{ border-right-color:rgba(28,23,16,0.12); }
+  .country-seg .flag-icon{ width:22px; height:16px; border-radius:3px; overflow:hidden; flex-shrink:0; box-shadow:0 0 0 1px rgba(255,255,255,0.15); }
+  .country-seg .chev{ width:9px; height:9px; opacity:0.5; margin-left:1px; }
   .phone-field input{ flex:1; background:none; border:none; outline:none; padding:17px 14px; font-size:15.5px; font-weight:700; font-family:'Inter'; color:inherit; letter-spacing:0.02em; }
   .phone-field input::placeholder{ color:inherit; opacity:0.35; font-weight:500; }
+
+  /* Country picker sheet */
+  .picker-overlay{ position:absolute; inset:0; z-index:20; background:rgba(0,0,0,0.55); display:none; align-items:flex-end; }
+  .picker-overlay.open{ display:flex; }
+  .picker-sheet{ width:100%; max-height:72%; border-radius:26px 26px 0 0; padding:18px 20px 20px; display:flex; flex-direction:column; }
+  .picker-handle{ width:36px; height:4px; border-radius:100px; background:rgba(255,255,255,0.25); margin:0 auto 14px; }
+  .stage.light .picker-handle{ background:rgba(28,23,16,0.2); }
+  .picker-title{ font-family:'Fraunces'; font-style:italic; font-size:17px; font-weight:600; margin-bottom:14px; text-align:center; }
+  .picker-search{ display:flex; align-items:center; gap:8px; padding:11px 14px; border-radius:100px; margin-bottom:12px; }
+  .picker-search svg{ width:13px; height:13px; opacity:0.45; }
+  .picker-search input{ flex:1; background:none; border:none; outline:none; font-size:12.5px; font-weight:600; font-family:'Inter'; color:inherit; }
+  .picker-search input::placeholder{ color:inherit; opacity:0.4; }
+  .picker-list{ overflow-y:auto; flex:1; }
+  .picker-list::-webkit-scrollbar{ display:none; }
+  .picker-row{ display:flex; align-items:center; gap:12px; padding:11px 4px; border-radius:12px; cursor:pointer; }
+  .picker-row:hover{ background:rgba(255,255,255,0.06); }
+  .picker-row .flag-icon{ width:28px; height:20px; border-radius:4px; overflow:hidden; flex-shrink:0; box-shadow:0 0 0 1px rgba(255,255,255,0.15); }
+  .picker-row .pn{ flex:1; font-size:13px; font-weight:600; }
+  .picker-row .pc{ font-size:12px; font-weight:700; opacity:0.6; }
+  .picker-row.selected{ background:rgba(227,169,63,0.12); }
+  .picker-row.selected .pc{ color:#E3A93F; opacity:1; }
 
   .hint-row{ display:flex; align-items:center; gap:6px; margin-bottom:26px; padding:0 4px; }
   .hint-row svg{ width:13px; height:13px; flex-shrink:0; }
@@ -130,7 +153,11 @@
 
     <div class="field-label txt-faint">Phone number</div>
     <div class="glass phone-field txt-primary">
-      <div class="country-seg">🇪🇹 +251</div>
+      <div class="country-seg" id="countryTrigger">
+        <span class="flag-icon" id="selectedFlag"></span>
+        <span id="selectedCode">+251</span>
+        <svg class="chev" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-72,72a8,8,0,0,1-11.32,0l-72-72A8,8,0,0,1,69.66,90.34L128,148.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+      </div>
       <input type="tel" placeholder="9XX XXX XXX" value="912 345 678">
     </div>
     <div class="hint-row txt-faint">
@@ -160,6 +187,18 @@
   </div>
 
   <div class="terms txt-faint">By continuing, you agree to our <b>Terms of Service</b> and <b>Privacy Policy</b>.</div>
+
+  <div class="picker-overlay" id="pickerOverlay">
+    <div class="glass picker-sheet txt-primary">
+      <div class="picker-handle"></div>
+      <div class="picker-title">Select country</div>
+      <div class="glass picker-search txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M228.24,214.34l-46.9-46.9a91.36,91.36,0,1,0-13.9,13.9l46.9,46.9a10,10,0,0,0,13.9-13.9ZM43,112a69,69,0,1,1,69,69A69.07,69.07,0,0,1,43,112Z"/></svg>
+        <input type="text" id="countrySearch" placeholder="Search country or code">
+      </div>
+      <div class="picker-list" id="countryList"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -170,6 +209,56 @@
       document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
     });
   });
+
+  // Real SVG flags (not emoji — emoji flags render inconsistently/blank across platforms & browsers).
+  // Each is a simplified but recognizable, correctly-colored representation.
+  const COUNTRIES = [
+    { name: 'Ethiopia', dial: '+251', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#078930"/><rect y="0.667" width="3" height="0.667" fill="#FCDD09"/><rect y="1.333" width="3" height="0.667" fill="#DA121A"/><circle cx="1.5" cy="1" r="0.42" fill="#0F47AF"/><circle cx="1.5" cy="1" r="0.3" fill="#FCDD09"/></svg>` },
+    { name: 'Kenya', dial: '+254', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.6" fill="#000"/><rect y="0.7" width="3" height="0.6" fill="#BB0000"/><rect y="1.4" width="3" height="0.6" fill="#006600"/><circle cx="1.5" cy="1" r="0.32" fill="#000"/><circle cx="1.5" cy="1" r="0.2" fill="#BB0000"/></svg>` },
+    { name: 'Somalia', dial: '+252', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#4189DD"/><path d="M1.5 0.55 L1.65 1.0 L2.12 1.0 L1.74 1.28 L1.88 1.72 L1.5 1.46 L1.12 1.72 L1.26 1.28 L0.88 1.0 L1.35 1.0 Z" fill="#fff"/></svg>` },
+    { name: 'Djibouti', dial: '+253', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="1" fill="#6AB2E7"/><rect y="1" width="3" height="1" fill="#12AD2B"/><path d="M0 0 L1.3 1 L0 2 Z" fill="#fff"/><path d="M0.35 0.78 L0.6 1 L0.35 1.22 L0.28 1 Z" fill="#D7141A"/></svg>` },
+    { name: 'Eritrea', dial: '+291', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#12AD2B"/><path d="M0 0 L3 1 L0 2 Z" fill="#D7141A"/><rect width="3" height="1" fill="#3E96CE" opacity="0" /><path d="M0 0 L1.5 1 L0 2 Z" fill="#3E96CE" opacity="0"/><circle cx="1.15" cy="1" r="0.28" fill="#FCDD09"/></svg>` },
+    { name: 'Sudan', dial: '+249', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="0.667" fill="#D21034"/><rect y="0.667" width="3" height="0.667" fill="#fff"/><rect y="1.333" width="3" height="0.667" fill="#000"/><path d="M0 0 L1.1 1 L0 2 Z" fill="#007229"/></svg>` },
+    { name: 'United States', dial: '+1', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#fff"/><g fill="#B22234"><rect y="0" width="3" height="0.154"/><rect y="0.308" width="3" height="0.154"/><rect y="0.615" width="3" height="0.154"/><rect y="0.923" width="3" height="0.154"/><rect y="1.231" width="3" height="0.154"/><rect y="1.538" width="3" height="0.154"/><rect y="1.846" width="3" height="0.154"/></g><rect width="1.2" height="1.077" fill="#3C3B6E"/></svg>` },
+    { name: 'United Kingdom', dial: '+44', svg: `<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#00247D"/><path d="M0 0 L3 2 M3 0 L0 2" stroke="#fff" stroke-width="0.4"/><path d="M0 0 L3 2 M3 0 L0 2" stroke="#CF142B" stroke-width="0.15"/><path d="M1.5 0 V2 M0 1 H3" stroke="#fff" stroke-width="0.5"/><path d="M1.5 0 V2 M0 1 H3" stroke="#CF142B" stroke-width="0.22"/></svg>` }
+  ];
+
+  const selectedFlag = document.getElementById('selectedFlag');
+  const selectedCode = document.getElementById('selectedCode');
+  const countryList = document.getElementById('countryList');
+  const pickerOverlay = document.getElementById('pickerOverlay');
+  const countrySearch = document.getElementById('countrySearch');
+
+  function selectCountry(country){
+    selectedFlag.innerHTML = country.svg;
+    selectedCode.textContent = country.dial;
+    pickerOverlay.classList.remove('open');
+    renderList(); // refresh 'selected' highlight
+  }
+
+  function renderList(filter = ''){
+    const q = filter.trim().toLowerCase();
+    countryList.innerHTML = '';
+    COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.dial.includes(q)).forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'picker-row txt-primary' + (selectedCode.textContent === c.dial && c.name === 'Ethiopia' ? ' selected' : '');
+      if (selectedCode.textContent === c.dial) row.classList.add('selected');
+      row.innerHTML = `<span class="flag-icon">${c.svg}</span><span class="pn">${c.name}</span><span class="pc">${c.dial}</span>`;
+      row.addEventListener('click', () => selectCountry(c));
+      countryList.appendChild(row);
+    });
+  }
+
+  document.getElementById('countryTrigger').addEventListener('click', () => {
+    pickerOverlay.classList.add('open');
+  });
+  pickerOverlay.addEventListener('click', (e) => {
+    if (e.target === pickerOverlay) pickerOverlay.classList.remove('open');
+  });
+  countrySearch.addEventListener('input', (e) => renderList(e.target.value));
+
+  // Initialize with Ethiopia selected
+  selectCountry(COUNTRIES[0]);
 </script>
 
 </body>

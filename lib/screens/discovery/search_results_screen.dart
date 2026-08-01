@@ -1,6 +1,4 @@
-```dart
-name: lib/screens/discovery/search_results_screen.dart
-```dart
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
@@ -32,14 +30,14 @@ class SearchResultsScreen extends StatelessWidget {
               children: [
                 if (query.isNotEmpty) Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: Align(alignment: Alignment.centerLeft, child: Text('Results for "${query}"', style: GoogleFonts.inter(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)))),
+                  child: Align(alignment: Alignment.centerLeft, child: Text('Results for "$query"', style: GoogleFonts.inter(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)))),
                 ),
                 Expanded(
                   child: results.isEmpty
                       ? Center(child: Text('No results', style: GoogleFonts.inter()))
                       : ListView.separated(
                           itemCount: results.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final h = results[index];
                             return _HotelCard(hotel: h, onTap: () {
@@ -84,7 +82,7 @@ class _HotelCard extends StatelessWidget {
                   children: [
                     Text(hotel.name, style: GoogleFonts.fraunces(fontSize: 16, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
                     const SizedBox(height: 6),
-                    Text(hotel.address, style: GoogleFonts.inter(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7))),
+                    Text(hotel.address, style: GoogleFonts.inter(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7))),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

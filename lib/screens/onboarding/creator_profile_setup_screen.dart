@@ -1,7 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../router/app_router.dart';
 
 enum PayoutMethod { bank, telebirr, wallet }
 
@@ -151,10 +154,7 @@ class _CreatorProfileSetupScreenState
               ),
               const SizedBox(height: 22),
               GestureDetector(
-                onTap: () {
-                  // TODO: submit payout method to backend, then route to
-                  // /discover once the creator flow's destination is confirmed.
-                },
+                onTap: () => context.go(AppRoutes.discoverHome),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -183,9 +183,7 @@ class _CreatorProfileSetupScreenState
               const SizedBox(height: 14),
               Center(
                 child: GestureDetector(
-                  onTap: () {
-                    // TODO: skip payout setup, route to /discover.
-                  },
+                  onTap: () => context.go(AppRoutes.discoverHome),
                   child: RichText(
                     text: TextSpan(
                       style: GoogleFonts.inter(fontSize: 12, color: _cream.withValues(alpha: 0.6)),
