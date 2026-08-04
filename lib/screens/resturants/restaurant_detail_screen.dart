@@ -81,6 +81,12 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
               ],
             ),
           ),
+          // Persistent back button — never scrolls away
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 16,
+            left: 22,
+            child: _circleBtn(Icons.arrow_back, () => context.pop()),
+          ),
           if (_cartCount > 0)
             Positioned(left: 14, right: 14, bottom: 14, child: _cartBar()),
         ],
@@ -104,16 +110,11 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
           child: Align(
             alignment: Alignment.topCenter,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _circleBtn(Icons.arrow_back, () => context.pop()),
-                Row(
-                  children: [
-                    _circleBtn(Icons.share_outlined, () {}),
-                    const SizedBox(width: 8),
-                    _circleBtn(Icons.favorite, () {}, iconColor: _gold),
-                  ],
-                ),
+                _circleBtn(Icons.share_outlined, () {}),
+                const SizedBox(width: 8),
+                _circleBtn(Icons.favorite, () {}, iconColor: _gold),
               ],
             ),
           ),

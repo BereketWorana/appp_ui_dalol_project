@@ -77,6 +77,8 @@ final List<Hotel> mockHotels = [
       'assets/images/hotels/lucy_gal2.jpg',
       'assets/images/hotels/lucy_gal3.jpg',
       'assets/images/hotels/lucy_gal4.jpg',
+      'assets/images/hotels/lucy_gal5.jpg',
+      'assets/images/hotels/lucy_gal6.jpg',
     ],
   ),
   Hotel(
@@ -94,6 +96,8 @@ final List<Hotel> mockHotels = [
       'assets/images/hotels/tigist_gal2.jpg',
       'assets/images/hotels/tigist_gal3.jpg',
       'assets/images/hotels/tigist_gal4.jpg',
+      'assets/images/hotels/tigist_gal5.jpg',
+      'assets/images/hotels/tigist_gal6.jpg',
     ],
   ),
   Hotel(
@@ -111,6 +115,8 @@ final List<Hotel> mockHotels = [
       'assets/images/hotels/roha_gal2.jpg',
       'assets/images/hotels/roha_gal3.jpg',
       'assets/images/hotels/roha_gal4.jpg',
+      'assets/images/hotels/roha_gal5.jpg',
+      'assets/images/hotels/roha_gal6.jpg',
     ],
   ),
 ];

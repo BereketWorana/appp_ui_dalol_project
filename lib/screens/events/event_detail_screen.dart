@@ -253,9 +253,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
                     gradient: LinearGradient(colors: [c1, c2]),
                     border: Border.all(color: AppColors.darkBg, width: 1.5),
                   ),
-                  child: imagePath != null
-                      ? Image.asset(imagePath, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initialsFallback(initials))
-                      : _initialsFallback(initials),
+                  child: Image.asset(imagePath, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initialsFallback(initials)),
                 ),
               );
             }),

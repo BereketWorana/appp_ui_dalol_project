@@ -37,6 +37,8 @@ final List<Restaurant> mockRestaurants = [
     galleryUrls: [
       'assets/images/restaurants/ben_abeba_gal1.jpg',
       'assets/images/restaurants/ben_abeba_gal2.jpg',
+      'assets/images/restaurants/ben_abeba_gal3.jpg',
+      'assets/images/restaurants/ben_abeba_gal4.jpg',
     ],
   ),
   const Restaurant(
@@ -51,6 +53,8 @@ final List<Restaurant> mockRestaurants = [
     galleryUrls: [
       'assets/images/restaurants/habesha_2000_gal1.jpg',
       'assets/images/restaurants/habesha_2000_gal2.jpg',
+      'assets/images/restaurants/habesha_2000_gal3.jpg',
+      'assets/images/restaurants/habesha_2000_gal4.jpg',
     ],
   ),
   const Restaurant(
@@ -65,6 +69,8 @@ final List<Restaurant> mockRestaurants = [
     galleryUrls: [
       'assets/images/restaurants/lucy_restaurant_gal1.jpg',
       'assets/images/restaurants/lucy_restaurant_gal2.jpg',
+      'assets/images/restaurants/lucy_restaurant_gal3.jpg',
+      'assets/images/restaurants/lucy_restaurant_gal4.jpg',
     ],
   ),
 ];

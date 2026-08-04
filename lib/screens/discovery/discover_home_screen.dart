@@ -156,12 +156,15 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
         children: [
           Icon(Icons.search, size: 15, color: dim),
           const SizedBox(width: 9),
-          Text(
-            'Search hotels, restaurants, events...',
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: dim,
+          Flexible(
+            child: Text(
+              'Search hotels, restaurants, events...',
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: dim,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -471,7 +474,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           onSurface: onSurface,
         ),
         SizedBox(
-          height: 114,
+          height: 176,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: mockEvents.length,
@@ -487,65 +490,105 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
     return GestureDetector(
       onTap: () => context.push('/event/${event.id}'),
       child: GlassContainer(
-        width: 150,
-        borderRadius: BorderRadius.circular(AppRadii.cardSm),
-        padding: const EdgeInsets.all(12),
+        width: 158,
+        height: 176,
+        borderRadius: BorderRadius.circular(AppRadii.card),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 32,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        event.month,
-                        style: GoogleFonts.inter(
-                          fontSize: 7,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.accent,
-                        ),
+            // Cover image strip — 68 px
+            event.coverPath != null
+                ? ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                    child: Image.asset(
+                      event.coverPath!,
+                      height: 68,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _eventPlaceholder(),
+                    ),
+                  )
+                : _eventPlaceholder(),
+            // Text section — fills remaining 108 px
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Date chip
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(7),
                       ),
-                      Text(
-                        '${event.day}',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: onSurface,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            event.month,
+                            style: GoogleFonts.inter(
+                              fontSize: 6.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                          Text(
+                            '${event.day}',
+                            style: GoogleFonts.fraunces(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: onSurface,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 5),
+                    // Name — clamped to 2 lines
+                    Text(
+                      event.name,
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: onSurface,
+                        height: 1.25,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Spacer(),
+                    // Price + time
+                    Text(
+                      '${event.priceLabel} · ${event.timeLabel}',
+                      style: GoogleFonts.inter(fontSize: 9.5, color: dim),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              event.name,
-              style: GoogleFonts.inter(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: onSurface,
-                height: 1.3,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              '${event.priceLabel} · ${event.timeLabel}',
-              style: GoogleFonts.inter(fontSize: 9.5, color: dim),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _eventPlaceholder() {
+    return Container(
+      height: 68,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3A3520), Color(0xFF1D1A0C)],
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+      ),
+      child: const Center(child: Icon(Icons.event, color: Colors.white24, size: 22)),
     );
   }
 
