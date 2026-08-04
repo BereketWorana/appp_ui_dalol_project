@@ -25,6 +25,8 @@ import '../screens/hotels/booking_checkout_screen.dart';
 import '../screens/hotels/payment_confirmation_screen.dart';
 import '../screens/events/event_detail_screen.dart';
 import '../screens/discovery/video_upload_screen.dart';
+import '../screens/discovery/bookings_list_screen.dart';
+import '../screens/discovery/profile_view_screen.dart';
 import '../screens/reviews/reviews_screen.dart';
 
 /// Centralized route paths.
@@ -55,7 +57,11 @@ abstract final class AppRoutes {
   // Event detail
   static const eventDetail = '/event/:id';
   // Video upload
+  // Video upload
   static const videoUpload = '/video-upload';
+  // Profile
+  static const profileView = '/profile';
+  static const bookingsList = '/bookings';
   // Reviews
   static const reviews = '/reviews/:entityType/:entityId';
 }
@@ -270,6 +276,20 @@ final GoRouter appRouter = GoRouter(
       name: 'video-upload',
       pageBuilder: (context, state) =>
           _fadeSlideTransition(context, state, const VideoUploadScreen()),
+    ),
+
+    // Profile & Bookings
+    GoRoute(
+      path: AppRoutes.profileView,
+      name: 'profile',
+      pageBuilder: (context, state) =>
+          _fadeSlideTransition(context, state, const ProfileViewScreen()),
+    ),
+    GoRoute(
+      path: AppRoutes.bookingsList,
+      name: 'bookings',
+      pageBuilder: (context, state) =>
+          _fadeSlideTransition(context, state, const BookingsListScreen()),
     ),
 
     // Reviews & ratings — entityType = 'hotel' | 'restaurant' | 'event'

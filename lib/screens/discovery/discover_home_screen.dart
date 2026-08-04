@@ -865,12 +865,12 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           navItem(
             Icons.calendar_today_outlined,
             'Bookings',
-            onTap: () => context.push('/booking/h1'),
+            onTap: () => context.push('/bookings'),
           ),
           navItem(
             Icons.person_outline,
             'Profile',
-            onTap: () => context.push('/profile-setup'),
+            onTap: () => context.push('/profile'),
           ),
         ]),
       ],
