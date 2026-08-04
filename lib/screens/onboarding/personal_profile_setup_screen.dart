@@ -136,7 +136,7 @@ class _PersonalProfileSetupScreenState
                                   shape: BoxShape.circle,
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFFE3A93F),
+                                      AppColors.accent,
                                       Color(0xFFC47F2A)
                                     ],
                                     begin: Alignment.topLeft,
@@ -151,14 +151,10 @@ class _PersonalProfileSetupScreenState
                                   ),
                                 ),
                                 alignment: Alignment.center,
-                                child: Text(
-                                  'SB',
-                                  style: GoogleFonts.fraunces(
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.darkOnAccent,
-                                  ),
-                                ),
+                                clipBehavior: Clip.hardEdge,
+                                child: profileState.avatarPath != null
+                                    ? Image.asset(profileState.avatarPath!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initialsFallback('SB'))
+                                    : _initialsFallback('SB'),
                               ),
                               Positioned(
                                 bottom: 0,
@@ -470,6 +466,19 @@ class _PersonalProfileSetupScreenState
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _initialsFallback(String initials) {
+    return Center(
+      child: Text(
+        initials,
+        style: GoogleFonts.fraunces(
+          fontSize: 34,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkOnAccent,
         ),
       ),
     );

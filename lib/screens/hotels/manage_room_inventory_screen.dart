@@ -1,7 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class ManageRoomInventoryScreen extends ConsumerStatefulWidget {
   const ManageRoomInventoryScreen({super.key});
@@ -13,11 +16,11 @@ class ManageRoomInventoryScreen extends ConsumerStatefulWidget {
 
 class _ManageRoomInventoryScreenState
     extends ConsumerState<ManageRoomInventoryScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
-  static const _green = Color(0xFF6FC29B);
-  static const _rust = Color(0xFFE08361);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
+  static const _green = AppColors.success;
+  static const _rust = AppColors.error;
 
   int _sleeps = 2;
   int _roomsAvailable = 6;
@@ -58,7 +61,7 @@ class _ManageRoomInventoryScreenState
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+                  _circleBtn(Icons.arrow_back, () => context.pop()),
                   _circleBtn(Icons.delete_outline, () {}, iconColor: _rust),
                 ],
               ),
@@ -166,7 +169,7 @@ class _ManageRoomInventoryScreenState
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () => context.pop(),
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
@@ -179,7 +182,7 @@ class _ManageRoomInventoryScreenState
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: () => context.pop(),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _gold,
                         padding: const EdgeInsets.symmetric(vertical: 15),
@@ -188,9 +191,9 @@ class _ManageRoomInventoryScreenState
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('Save Changes', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                          Text('Save Changes', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
                           const SizedBox(width: 6),
-                          const Icon(Icons.check, size: 14, color: Color(0xFF15120E)),
+                          const Icon(Icons.check, size: 14, color: AppColors.darkOnAccent),
                         ],
                       ),
                     ),
@@ -348,40 +351,25 @@ class _ManageRoomInventoryScreenState
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap, {Color? iconColor}) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: iconColor ?? _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: iconColor ?? _cream, size: 15)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding, BoxBorder? border}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: border,
+      ),
+      child: GlassContainer(
+        borderRadius: BorderRadius.circular(16),
+        padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        child: child,
       ),
     );
   }

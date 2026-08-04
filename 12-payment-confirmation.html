@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screen 12 — Payment Confirmation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap');
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background:#0a0a0a; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    font-family:'Inter', sans-serif; padding:28px 16px 60px;
+  }
+  h1{ color:#F4EEE0; font-size:18px; font-weight:800; margin-bottom:16px; text-align:center; }
+  .mode-toggle{ display:flex; gap:4px; background:#1B1712; padding:5px; border-radius:100px; margin-bottom:24px; }
+  .mode-btn{ padding:8px 16px; border-radius:100px; font-size:12px; font-weight:700; color:rgba(244,238,224,0.5); cursor:pointer; }
+  .mode-btn.active{ background:#E3A93F; color:#15120E; }
+
+  .stage{ width:390px; height:844px; border-radius:44px; overflow:hidden; position:relative;
+    box-shadow:0 40px 80px rgba(0,0,0,0.55); border:2px solid #000; }
+  .bg{ position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(111,194,155,0.45), transparent 50%),
+      radial-gradient(circle at 80% 60%, rgba(227,169,63,0.3), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(120,90,220,0.25), transparent 55%),
+      linear-gradient(160deg, #14201a, #0d1410 75%);
+  }
+  .stage.light .bg{
+    background:
+      radial-gradient(circle at 50% 20%, rgba(111,194,155,0.55), transparent 50%),
+      radial-gradient(circle at 80% 60%, rgba(255,205,145,0.55), transparent 50%),
+      radial-gradient(circle at 20% 80%, rgba(165,145,255,0.35), transparent 55%),
+      linear-gradient(160deg, #edf5f0, #e0ede5 75%);
+  }
+  .glass{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.22);
+    border-top-color:rgba(255,255,255,0.5);
+    box-shadow:0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stage.light .glass{
+    background:rgba(255,255,255,0.4);
+    border:1px solid rgba(255,255,255,0.65);
+    border-top-color:rgba(255,255,255,0.95);
+    box-shadow:0 8px 24px rgba(80,60,30,0.1), inset 0 1px 0 rgba(255,255,255,0.75);
+  }
+  .txt-primary{ color:#F4EEE0; }
+  .stage.light .txt-primary{ color:#1c1710; }
+  .txt-dim{ color:rgba(244,238,224,0.6); }
+  .stage.light .txt-dim{ color:rgba(28,23,16,0.55); }
+  .txt-faint{ color:rgba(244,238,224,0.42); }
+  .stage.light .txt-faint{ color:rgba(28,23,16,0.4); }
+  .gold{ color:#E3A93F; }
+  .green{ color:#6FC29B; }
+  .stage.light .green{ color:#3F8A66; }
+
+  /* Layout */
+  .content{ position:relative; z-index:2; height:100%; overflow-y:auto; padding:0 24px 40px; display:flex; flex-direction:column; align-items:center; }
+  .content::-webkit-scrollbar{ display:none; }
+
+  /* Success mark */
+  .success-zone{ display:flex; flex-direction:column; align-items:center; padding-top:52px; padding-bottom:32px; text-align:center; }
+  .mark-ring{ width:88px; height:88px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:22px; }
+  .mark-ring .ring{ position:absolute; inset:0; border-radius:50%; border:1.5px solid rgba(111,194,155,0.4); animation:pulse 2s ease-out infinite; }
+  .mark-ring .ring2{ animation-delay:0.4s; transform:scale(1.25); }
+  @keyframes pulse{ 0%{opacity:0.8; transform:scale(1)} 100%{opacity:0; transform:scale(1.5)} }
+  .mark-inner{ width:68px; height:68px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg, #86d4a9, #6FC29B, #4fa57e);
+    box-shadow:0 10px 32px rgba(111,194,155,0.5); }
+  .mark-inner svg{ width:30px; height:30px; }
+  .confirmed-label{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#6FC29B; margin-bottom:10px; }
+  .confirmed-title{ font-family:'Fraunces'; font-style:italic; font-size:24px; font-weight:600; line-height:1.2; margin-bottom:8px; }
+  .confirmed-sub{ font-size:13px; line-height:1.55; max-width:270px; }
+
+  /* Booking reference pill */
+  .ref-pill{ display:flex; align-items:center; gap:10px; border-radius:100px; padding:10px 18px; margin:22px 0 28px; }
+  .ref-pill .rp-lbl{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+  .ref-pill .rp-code{ font-family:'Fraunces'; font-size:18px; font-weight:700; letter-spacing:0.06em; }
+  .ref-pill .copy-btn{ margin-left:auto; }
+  .ref-pill .copy-btn svg{ width:14px; height:14px; }
+
+  /* Detail card (ticket-style) */
+  .ticket-card{ width:100%; border-radius:22px; overflow:hidden; margin-bottom:22px; }
+  .ticket-top{ padding:18px 20px 16px; }
+  .ticket-prop-name{ font-family:'Fraunces'; font-style:italic; font-size:17px; font-weight:600; margin-bottom:2px; }
+  .ticket-room{ font-size:12px; margin-bottom:14px; }
+  .ticket-dates{ display:flex; gap:0; }
+  .ticket-date{ flex:1; }
+  .td-lbl{ font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:3px; }
+  .td-val{ font-family:'Fraunces'; font-size:16px; font-weight:600; }
+  .td-sub{ font-size:10.5px; margin-top:1px; }
+  .ticket-divider{ position:relative; height:1px; background:rgba(255,255,255,0.12); margin:0 20px; }
+  .stage.light .ticket-divider{ background:rgba(28,23,16,0.1); }
+  .ticket-divider::before, .ticket-divider::after{
+    content:''; position:absolute; top:-10px; width:20px; height:20px; border-radius:50%;
+    background:#14101a;
+  }
+  .stage.light .ticket-divider::before, .stage.light .ticket-divider::after{ background:#edf5f0; }
+  .ticket-divider::before{ left:-10px; }
+  .ticket-divider::after{ right:-10px; }
+  .ticket-bottom{ padding:16px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .tb-guests{ font-size:12px; }
+  .tb-amount{ font-family:'Fraunces'; font-size:19px; font-weight:700; }
+
+  /* Next steps */
+  .next-steps{ width:100%; border-radius:18px; padding:16px; margin-bottom:22px; }
+  .ns-title{ font-size:12.5px; font-weight:800; margin-bottom:12px; }
+  .ns-item{ display:flex; gap:12px; margin-bottom:10px; }
+  .ns-item:last-child{ margin-bottom:0; }
+  .ns-dot{ width:22px; height:22px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(227,169,63,0.16); font-size:9.5px; font-weight:800; color:#E3A93F; }
+  .ns-copy .nc-title{ font-size:12px; font-weight:700; margin-bottom:1px; }
+  .ns-copy .nc-sub{ font-size:10.5px; }
+
+  /* Action buttons */
+  .action-row{ width:100%; display:flex; flex-direction:column; gap:10px; }
+  .cta-gold{ display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; border-radius:100px;
+    background:rgba(227,169,63,0.88); color:#15120E; font-size:14px; font-weight:800;
+    box-shadow:0 10px 26px rgba(227,169,63,0.35); }
+  .cta-gold svg{ width:14px; height:14px; }
+  .cta-outline{ display:flex; align-items:center; justify-content:center; gap:8px; padding:15px; border-radius:100px;
+    border:1.5px solid rgba(255,255,255,0.25); font-size:14px; font-weight:800; }
+  .stage.light .cta-outline{ border-color:rgba(28,23,16,0.2); }
+  .cta-outline svg{ width:14px; height:14px; }
+</style>
+</head>
+<body>
+
+<h1>Screen 12 — Payment Confirmation</h1>
+<div class="mode-toggle">
+  <div class="mode-btn active" data-mode="dark">Dark</div>
+  <div class="mode-btn" data-mode="light">Light</div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bg"></div>
+
+  <div class="content">
+
+    <!-- Success zone -->
+    <div class="success-zone txt-primary">
+      <div class="mark-ring">
+        <div class="ring"></div>
+        <div class="ring ring2"></div>
+        <div class="mark-inner">
+          <svg viewBox="0 0 256 256" fill="none" stroke="#15120E" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="40,128 96,192 216,64"/>
+          </svg>
+        </div>
+      </div>
+      <div class="confirmed-label">Booking confirmed</div>
+      <div class="confirmed-title">You're all set,<br>Selam!</div>
+      <div class="confirmed-sub txt-dim">A confirmation has been sent to your email. The hotel will reach you within 2 hours.</div>
+    </div>
+
+    <!-- Booking reference -->
+    <div class="glass ref-pill txt-primary" style="width:100%;">
+      <div>
+        <div class="rp-lbl txt-faint">Booking ref</div>
+        <div class="rp-code gold">HH-291047</div>
+      </div>
+      <div class="copy-btn" style="margin-left:auto;">
+        <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" class="txt-dim">
+          <rect x="88" y="88" width="128" height="128" rx="14"/>
+          <path d="M168,88V56a16,16,0,0,0-16-16H56A16,16,0,0,0,40,56V168a16,16,0,0,0,16,16H88"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Ticket card -->
+    <div class="glass ticket-card txt-primary">
+      <div class="ticket-top">
+        <div class="ticket-prop-name">Lucy Hotel Lalibela</div>
+        <div class="ticket-room txt-dim">Standard Room · 2 guests</div>
+        <div class="ticket-dates">
+          <div class="ticket-date">
+            <div class="td-lbl txt-faint">Check-in</div>
+            <div class="td-val">Sep 12</div>
+            <div class="td-sub txt-dim">Friday · from 2 PM</div>
+          </div>
+          <div style="display:flex;align-items:center;padding:0 12px;padding-top:10px;">
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" class="txt-faint">
+              <line x1="40" y1="128" x2="216" y2="128"/>
+              <polyline points="152,64 216,128 152,192"/>
+            </svg>
+          </div>
+          <div class="ticket-date" style="text-align:right;">
+            <div class="td-lbl txt-faint">Check-out</div>
+            <div class="td-val">Sep 15</div>
+            <div class="td-sub txt-dim">Monday · by 11 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket-divider"></div>
+      <div class="ticket-bottom">
+        <div class="tb-guests txt-dim">3 nights · ETB 3,200/night</div>
+        <div class="tb-amount gold">ETB 11,360</div>
+      </div>
+    </div>
+
+    <!-- Next steps -->
+    <div class="glass next-steps txt-primary">
+      <div class="ns-title">What happens next</div>
+      <div class="ns-item">
+        <div class="ns-dot">1</div>
+        <div class="ns-copy">
+          <div class="nc-title">Hotel contacts you</div>
+          <div class="nc-sub txt-dim">Within 2 hours to confirm your room assignment</div>
+        </div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-dot">2</div>
+        <div class="ns-copy">
+          <div class="nc-title">Payment held securely</div>
+          <div class="nc-sub txt-dim">Released to hotel 48h after check-in</div>
+        </div>
+      </div>
+      <div class="ns-item">
+        <div class="ns-dot">3</div>
+        <div class="ns-copy">
+          <div class="nc-title">Leave a review</div>
+          <div class="nc-sub txt-dim">After checkout, share your experience to help other travellers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-row">
+      <div class="cta-gold txt-primary" style="color:#15120E;">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M225,134.6,143.5,53.1a21.5,21.5,0,0,0-31,0L31,134.6a6,6,0,0,0,4.2,10.2H56v72a14,14,0,0,0,14,14H186a14,14,0,0,0,14-14v-72h20.8A6,6,0,0,0,225,134.6Z"/></svg>
+        Back to Discover
+      </div>
+      <div class="glass cta-outline txt-primary">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M213.3,208H42.7A16.7,16.7,0,0,1,26,192V64A16,16,0,0,1,42,48H90a8,8,0,0,1,0,16H42V192H214V64H166a8,8,0,0,1,0-16h48a16,16,0,0,1,16,16V192A16.7,16.7,0,0,1,213.3,208Z"/></svg>
+        View booking details
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
+    });
+  });
+</script>
+</body>
+</html>
