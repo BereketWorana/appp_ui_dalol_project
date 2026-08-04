@@ -1,4 +1,6 @@
-
+```dart
+name: lib/screens/discovery/search_autocomplete_screen.dart
+```dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
