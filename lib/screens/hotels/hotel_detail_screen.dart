@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/hotel.dart';
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 class HotelDetailScreen extends ConsumerStatefulWidget {
   final String hotelId;
   const HotelDetailScreen({super.key, required this.hotelId});
@@ -13,9 +14,9 @@ class HotelDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
 
   late Hotel hotel;
 
@@ -59,7 +60,12 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
   Widget _gallery() {
     return Container(
       height: 260,
-      decoration: const BoxDecoration(color: Color(0xFF3A2E5A)),
+      decoration: BoxDecoration(
+        color: const Color(0xFF3A2E5A),
+        image: hotel.coverPath != null
+            ? DecorationImage(image: AssetImage(hotel.coverPath!), fit: BoxFit.cover)
+            : null,
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -237,7 +243,12 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
       child: _glassBox(
         child: Row(
           children: [
-            Container(width: 76, height: 76, decoration: BoxDecoration(color: const Color(0xFF3A3F2E), borderRadius: BorderRadius.circular(12))),
+            room.imagePath != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(room.imagePath!, width: 76, height: 76, fit: BoxFit.cover),
+                  )
+                : Container(width: 76, height: 76, decoration: BoxDecoration(color: const Color(0xFF3A3F2E), borderRadius: BorderRadius.circular(12))),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -346,9 +357,9 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
               onTap: () => context.push('/booking/${hotel.id}'),
               child: Row(
                 children: [
-                  Text('Book Now', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                  Text('Book Now', style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
                   const SizedBox(width: 6),
-                  const Icon(Icons.arrow_forward, size: 13, color: Color(0xFF15120E)),
+                  const Icon(Icons.arrow_forward, size: 13, color: AppColors.darkOnAccent),
                 ],
               ),
             ),
@@ -359,41 +370,19 @@ class _HotelDetailScreenState extends ConsumerState<HotelDetailScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap, {Color? iconColor}) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: iconColor ?? _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: iconColor ?? _cream, size: 15)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding}) {
-    return ClipRRect(
+    return GlassContainer(
       borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
-      ),
+      padding: padding ?? const EdgeInsets.all(14),
+      child: child,
     );
   }
 }

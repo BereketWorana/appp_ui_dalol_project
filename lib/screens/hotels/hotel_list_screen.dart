@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models/hotel.dart';
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class HotelListScreen extends ConsumerStatefulWidget {
   const HotelListScreen({super.key});
@@ -13,9 +14,9 @@ class HotelListScreen extends ConsumerStatefulWidget {
 }
 
 class _HotelListScreenState extends ConsumerState<HotelListScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
 
   final Set<String> _favorited = {};
   int _selectedFilter = 0;
@@ -82,7 +83,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
                             style: GoogleFonts.inter(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: selected ? const Color(0xFF15120E) : _cream)),
+                                color: selected ? AppColors.darkOnAccent : _cream)),
                       ),
                     );
                   },
@@ -111,7 +112,7 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: GestureDetector(
-        onTap: () => context.go('/hotel/${hotel.id}'),
+        onTap: () => context.push('/hotel/${hotel.id}'),
         child: _glassBox(
           padding: EdgeInsets.zero,
           child: Column(
@@ -119,13 +120,19 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
             children: [
               Stack(
                 children: [
-                  Container(
-                    height: 140,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF4A3320),
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-                    ),
-                  ),
+                  hotel.coverPath != null
+                      ? ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+                          child: Image.asset(hotel.coverPath!, height: 140, width: double.infinity, fit: BoxFit.cover),
+                        )
+                      : Container(
+                          height: 140,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF4A3320),
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+                          ),
+                          child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 30)),
+                        ),
                   Positioned(
                     top: 10, right: 10,
                     child: GestureDetector(
@@ -194,41 +201,31 @@ class _HotelListScreenState extends ConsumerState<HotelListScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: _cream, size: 16),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: _cream, size: 16)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding, Color? color}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: color ?? Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(22),
-            border: color == null ? Border.all(color: Colors.white.withValues(alpha: 0.22)) : null,
-          ),
-          child: child,
+    // When color is non-null (active filter chip), render a solid-filled
+    // pill; otherwise render the standard glass card.
+    if (color != null) {
+      return Container(
+        padding: padding ?? const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(22),
         ),
-      ),
+        child: child,
+      );
+    }
+    return GlassContainer(
+      borderRadius: BorderRadius.circular(22),
+      padding: padding ?? const EdgeInsets.all(14),
+      child: child,
     );
   }
 }

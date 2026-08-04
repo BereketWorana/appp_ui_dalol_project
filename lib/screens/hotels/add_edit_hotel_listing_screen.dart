@@ -1,7 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class AddEditHotelListingScreen extends ConsumerStatefulWidget {
   const AddEditHotelListingScreen({super.key});
@@ -13,9 +16,9 @@ class AddEditHotelListingScreen extends ConsumerStatefulWidget {
 
 class _AddEditHotelListingScreenState
     extends ConsumerState<AddEditHotelListingScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
 
   final _hotelNameController =
       TextEditingController(text: 'Lucy Hotel Lalibela');
@@ -142,7 +145,7 @@ class _AddEditHotelListingScreenState
       children: [
         _glassCircleButton(
           icon: Icons.arrow_back,
-          onTap: () => Navigator.of(context).maybePop(),
+          onTap: () => context.pop(),
         ),
         _glassPill('Draft saved · 9:40 AM', dim: true),
       ],
@@ -263,7 +266,7 @@ class _AddEditHotelListingScreenState
                 style: GoogleFonts.inter(
                   fontSize: 8,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF15120E),
+                  color: AppColors.darkOnAccent,
                 ),
               ),
             ),
@@ -498,7 +501,7 @@ class _AddEditHotelListingScreenState
         Expanded(
           flex: 2,
           child: ElevatedButton(
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => context.pop(),
             style: ElevatedButton.styleFrom(
               backgroundColor: _gold,
               padding: const EdgeInsets.symmetric(vertical: 15),
@@ -511,9 +514,9 @@ class _AddEditHotelListingScreenState
                     style: GoogleFonts.inter(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
-                        color: const Color(0xFF15120E))),
+                        color: AppColors.darkOnAccent)),
                 const SizedBox(width: 6),
-                const Icon(Icons.arrow_forward, size: 14, color: Color(0xFF15120E)),
+                const Icon(Icons.arrow_forward, size: 14, color: AppColors.darkOnAccent),
               ],
             ),
           ),
@@ -529,43 +532,22 @@ class _AddEditHotelListingScreenState
     EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     BoxBorder? border,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: border,
+      ),
+      child: GlassContainer(
+        borderRadius: BorderRadius.circular(16),
+        padding: padding,
+        child: child,
       ),
     );
   }
 
   Widget _glassCircleButton({required IconData icon, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: _cream, size: 15),
-          ),
-        ),
-      ),
-    );
+    return GlassBackButton(onPressed: onTap);
   }
 
   Widget _glassPill(String text, {bool dim = false, bool dotted = false}) {

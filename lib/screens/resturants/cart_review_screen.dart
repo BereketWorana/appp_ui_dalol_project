@@ -1,7 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class CartItem {
   final String name;
@@ -27,9 +30,9 @@ class CartReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _CartReviewScreenState extends ConsumerState<CartReviewScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
 
   DeliveryMethod _delivery = DeliveryMethod.delivery;
   final _noteController = TextEditingController(text: 'Ring the bell twice');
@@ -68,7 +71,7 @@ class _CartReviewScreenState extends ConsumerState<CartReviewScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+                  _circleBtn(Icons.arrow_back, () => context.pop()),
                   Text('Your order',
                       style: GoogleFonts.fraunces(fontStyle: FontStyle.italic, fontSize: 20, fontWeight: FontWeight.w600, color: _cream)),
                   const SizedBox(width: 38),
@@ -191,13 +194,13 @@ class _CartReviewScreenState extends ConsumerState<CartReviewScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Proceed to Checkout',
-                          style: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                          style: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
                       Row(
                         children: [
                           Text('ETB ${_total.toStringAsFixed(0)}',
-                              style: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                              style: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
                           const SizedBox(width: 6),
-                          const Icon(Icons.arrow_forward, size: 14, color: Color(0xFF15120E)),
+                          const Icon(Icons.arrow_forward, size: 14, color: AppColors.darkOnAccent),
                         ],
                       ),
                     ],
@@ -312,40 +315,25 @@ class _CartReviewScreenState extends ConsumerState<CartReviewScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: _cream, size: 15)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding, BoxBorder? border}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: border,
+      ),
+      child: GlassContainer(
+        borderRadius: BorderRadius.circular(16),
+        padding: padding ?? const EdgeInsets.all(14),
+        child: child,
       ),
     );
   }

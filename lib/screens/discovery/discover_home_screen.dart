@@ -177,7 +177,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, i) {
           final cat = _categories[i];
           final active = i == _selectedCategory;
@@ -322,7 +322,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: mockHotels.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) => _hotelCard(context, mockHotels[i], onSurface, dim),
           ),
         ),
@@ -333,7 +333,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
   Widget _hotelCard(BuildContext context, Hotel hotel, Color onSurface, Color dim) {
     final favorited = _favorited.contains(hotel.id);
     return GestureDetector(
-      onTap: () => context.go('/hotel/${hotel.id}'),
+      onTap: () => context.push('/hotel/${hotel.id}'),
       child: GlassContainer(
         width: 158,
         borderRadius: BorderRadius.circular(AppRadii.card),
@@ -342,19 +342,25 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           children: [
             Stack(
               children: [
-                Container(
-                  height: 100,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF4A3320), Color(0xFF2A1D12)],
-                    ),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(AppRadii.card),
-                    ),
-                  ),
-                ),
+                hotel.coverPath != null
+                    ? ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                        child: Image.asset(hotel.coverPath!, height: 100, width: double.infinity, fit: BoxFit.cover),
+                      )
+                    : Container(
+                        height: 100,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF4A3320), Color(0xFF2A1D12)],
+                          ),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(AppRadii.card),
+                          ),
+                        ),
+                        child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 24)),
+                      ),
                 Positioned(
                   top: 8,
                   left: 8,
@@ -469,7 +475,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: mockEvents.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, i) => _eventMiniCard(context, mockEvents[i], onSurface, dim),
           ),
         ),
@@ -479,7 +485,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
 
   Widget _eventMiniCard(BuildContext context, HospitalityEvent event, Color onSurface, Color dim) {
     return GestureDetector(
-      onTap: () => context.go('/event/${event.id}'),
+      onTap: () => context.push('/event/${event.id}'),
       child: GlassContainer(
         width: 150,
         borderRadius: BorderRadius.circular(AppRadii.cardSm),
@@ -560,7 +566,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: mockRestaurants.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, i) => _restaurantCard(context, mockRestaurants[i], onSurface, dim),
           ),
         ),
@@ -570,26 +576,32 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
 
   Widget _restaurantCard(BuildContext context, Restaurant restaurant, Color onSurface, Color dim) {
     return GestureDetector(
-      onTap: () => context.go('/restaurant/${restaurant.id}'),
+      onTap: () => context.push('/restaurant/${restaurant.id}'),
       child: GlassContainer(
         width: 158,
         borderRadius: BorderRadius.circular(AppRadii.card),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 100,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF4A2F20), Color(0xFF20140C)],
-                ),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadii.card),
-                ),
-              ),
-            ),
+            restaurant.coverPath != null
+                ? ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                    child: Image.asset(restaurant.coverPath!, height: 100, width: double.infinity, fit: BoxFit.cover),
+                  )
+                : Container(
+                    height: 100,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF4A2F20), Color(0xFF20140C)],
+                      ),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(AppRadii.card),
+                      ),
+                    ),
+                    child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 24)),
+                  ),
             Padding(
               padding: const EdgeInsets.fromLTRB(11, 10, 11, 12),
               child: Column(

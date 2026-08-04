@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,13 +40,9 @@ class _VideoUploadScreenState extends ConsumerState<VideoUploadScreen> {
     // Always-dark media chrome
     return Scaffold(
       backgroundColor: AppColors.darkBg,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Ambient background
-          const _AmbientBg(),
-          SafeArea(
-            child: IndexedStack(
+      body: AmbientGradientBackground(
+        child: SafeArea(
+          child: IndexedStack(
               index: _panel.index,
               children: [
                 _SelectPanel(
@@ -75,52 +70,6 @@ class _VideoUploadScreenState extends ConsumerState<VideoUploadScreen> {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Ambient background ─────────────────────────────────────────────────────
-
-class _AmbientBg extends StatelessWidget {
-  const _AmbientBg();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(-0.6, -1),
-          end: Alignment(0.4, 1),
-          colors: [AppColors.darkSurfaceAlt, AppColors.darkSurface],
-          stops: [0.0, 0.75],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          _blob(const Alignment(-0.5, -0.7), const Color(0x80FFB45A), 180),
-          _blob(const Alignment(0.6, -0.4), const Color(0x66785ADC), 160),
-          _blob(const Alignment(0, 0.7), const Color(0x593CB48C), 200),
-        ],
-      ),
-    );
-  }
-
-  Widget _blob(Alignment align, Color color, double r) {
-    return Align(
-      alignment: align,
-      child: IgnorePointer(
-        child: Container(
-          width: r * 2,
-          height: r * 2,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient:
-                RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-          ),
-        ),
       ),
     );
   }
@@ -230,7 +179,7 @@ class _SelectPanel extends StatelessWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: 3,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (_, i) => _DraftThumb(index: i),
                 ),
               ),
@@ -851,7 +800,7 @@ class _ToggleRow extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.accent,
+            activeThumbColor: AppColors.accent,
             activeTrackColor: AppColors.accent.withValues(alpha: 0.35),
             inactiveTrackColor: Colors.white.withValues(alpha: 0.15),
             inactiveThumbColor: AppColors.cream,

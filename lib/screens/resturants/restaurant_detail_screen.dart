@@ -1,10 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/restaurant.dart';
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class MenuDish {
   final String name;
@@ -31,10 +32,10 @@ class RestaurantDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
-  static const _rust = Color(0xFFE08361);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
+  static const _rust = AppColors.error;
 
   late Restaurant _restaurant;
 
@@ -90,23 +91,31 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
   Widget _hero() {
     return Container(
       height: 210,
-      decoration: const BoxDecoration(color: Color(0xFF4A2F20)),
+      decoration: BoxDecoration(
+        color: const Color(0xFF4A2F20),
+        image: _restaurant.coverPath != null
+            ? DecorationImage(image: AssetImage(_restaurant.coverPath!), fit: BoxFit.cover)
+            : null,
+      ),
       child: SafeArea(
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _circleBtn(Icons.arrow_back, () => context.pop()),
-              Row(
-                children: [
-                  _circleBtn(Icons.share_outlined, () {}),
-                  const SizedBox(width: 8),
-                  _circleBtn(Icons.favorite, () {}, iconColor: _gold),
-                ],
-              ),
-            ],
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _circleBtn(Icons.arrow_back, () => context.pop()),
+                Row(
+                  children: [
+                    _circleBtn(Icons.share_outlined, () {}),
+                    const SizedBox(width: 8),
+                    _circleBtn(Icons.favorite, () {}, iconColor: _gold),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -184,7 +193,7 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
                       color: selected ? _gold : Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(100),
                     ),
-                    child: Text(_tabs[i], style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? const Color(0xFF15120E) : _cream)),
+                    child: Text(_tabs[i], style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? AppColors.darkOnAccent : _cream)),
                   ),
                 );
               },
@@ -206,38 +215,28 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
   Widget _hoursTicket() {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      child: ClipRRect(
+      child: GlassContainer(
         borderRadius: BorderRadius.circular(12),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Row(
-                      children: [
-                        Transform.rotate(angle: 0.785398, child: Container(width: 6, height: 6, color: const Color(0xFF6FC29B))),
-                        const SizedBox(width: 6),
-                        Text('Open now', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w800, color: _cream)),
-                      ],
-                    ),
-                  ),
-                  VerticalDivider(width: 1, color: _cream.withValues(alpha: 0.15)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    child: Text('Closes 10:00 PM', style: GoogleFonts.inter(fontSize: 11, color: _cream.withValues(alpha: 0.6))),
-                  ),
-                ],
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  children: [
+                    Transform.rotate(angle: 0.785398, child: Container(width: 6, height: 6, color: AppColors.success)),
+                    const SizedBox(width: 6),
+                    Text('Open now', style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w800, color: _cream)),
+                  ],
+                ),
               ),
-            ),
+              VerticalDivider(width: 1, color: _cream.withValues(alpha: 0.15)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Text('Closes 10:00 PM', style: GoogleFonts.inter(fontSize: 11, color: _cream.withValues(alpha: 0.6))),
+              ),
+            ],
           ),
         ),
       ),
@@ -274,12 +273,12 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: (dish.tag == 'Vegetarian' ? const Color(0xFF6FC29B) : _rust).withValues(alpha: 0.18),
+                          color: (dish.tag == 'Vegetarian' ? AppColors.success : _rust).withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(100),
                         ),
                         child: Text(dish.tag!,
                             style: GoogleFonts.inter(fontSize: 8, fontWeight: FontWeight.w800,
-                                color: dish.tag == 'Vegetarian' ? const Color(0xFF6FC29B) : _rust)),
+                                color: dish.tag == 'Vegetarian' ? AppColors.success : _rust)),
                       ),
                     ],
                   ],
@@ -335,67 +334,45 @@ class _RestaurantDetailScreenState extends ConsumerState<RestaurantDetailScreen>
   }
 
   Widget _cartBar() {
-    return ClipRRect(
+    return GlassContainer(
       borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$_cartCount items', style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
+                Text('ETB ${_cartTotal.toStringAsFixed(0)}', style: GoogleFonts.fraunces(fontSize: 17, fontWeight: FontWeight.w700, color: _gold)),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('$_cartCount items', style: GoogleFonts.inter(fontSize: 10, color: _cream.withValues(alpha: 0.6))),
-                    Text('ETB ${_cartTotal.toStringAsFixed(0)}', style: GoogleFonts.fraunces(fontSize: 17, fontWeight: FontWeight.w700, color: _gold)),
-                  ],
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+            decoration: BoxDecoration(color: _gold.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(100)),
+            child: GestureDetector(
+              onTap: () => context.pushNamed('cart-review'),
+              child: Row(
+                children: [
+                  Text('View Cart', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward, size: 12, color: AppColors.darkOnAccent),
+                ],
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-                decoration: BoxDecoration(color: _gold.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(100)),
-                child: GestureDetector(
-                  onTap: () => context.pushNamed('cart-review'),
-                  child: Row(
-                    children: [
-                      Text('View Cart', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward, size: 12, color: Color(0xFF15120E)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap, {Color? iconColor}) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: iconColor ?? _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: iconColor ?? _cream, size: 15)),
     );
   }
 }

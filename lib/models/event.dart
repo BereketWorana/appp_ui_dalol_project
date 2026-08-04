@@ -27,6 +27,7 @@ class HospitalityEvent {
   final String category;
   final String description;
   final List<EventTicketTier> tiers;
+  final String? coverPath;
 
   const HospitalityEvent({
     required this.id,
@@ -41,6 +42,7 @@ class HospitalityEvent {
     this.category = 'Culture',
     this.description = '',
     this.tiers = const [],
+    this.coverPath,
   });
 }
 
@@ -56,6 +58,7 @@ final List<HospitalityEvent> mockEvents = [
     priceFrom: 450,
     category: 'Culture',
     featured: true,
+    coverPath: 'assets/images/events/rock_church_tour.jpg',
     description:
         'Guided morning tour of the UNESCO rock-hewn churches with a local historian and traditional coffee ceremony.',
     tiers: const [
@@ -84,6 +87,7 @@ final List<HospitalityEvent> mockEvents = [
     timeLabel: '6:00 PM',
     priceLabel: 'Free',
     category: 'Culture',
+    coverPath: 'assets/images/events/timkat_eve.jpg',
   ),
   HospitalityEvent(
     id: 'simien-mountains-trek',
@@ -95,6 +99,7 @@ final List<HospitalityEvent> mockEvents = [
     priceLabel: 'ETB 2,800',
     priceFrom: 2800,
     category: 'Tours',
+    coverPath: 'assets/images/events/simien_trek.jpg',
     description: 'Two-day guided trek with park fees, meals, and camping gear included.',
     tiers: const [
       EventTicketTier(
@@ -116,5 +121,6 @@ final List<HospitalityEvent> mockEvents = [
     priceLabel: 'ETB 350',
     priceFrom: 350,
     category: 'Music',
+    coverPath: 'assets/images/events/addis_jazz.jpg',
   ),
 ];

@@ -1,12 +1,13 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/video.dart';
+import '../../providers/auth_provider.dart';
 import '../../router/app_router.dart';
 import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 enum FeedTab { following, forYou, nearby }
 
@@ -24,25 +25,105 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
   FeedTab _tab = FeedTab.forYou;
   final Set<int> _liked = {};
   final Set<int> _saved = {};
+  int _currentIndex = 0;
+  late final PageController _pageController;
+
+  /// Tracks whether the sign-in prompt has been shown this session.
+  /// Once shown (and dismissed), it won't auto-trigger again.
+  bool _promptShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final video = mockVideos[_currentIndex];
+
     // Always dark — full-bleed media chrome (like TikTok/Reels).
     return Scaffold(
       backgroundColor: AppColors.darkBg,
       body: Stack(
+        fit: StackFit.expand,
         children: [
+          // ── Video pages (ONLY background + scrims + per-video info) ────────
           PageView.builder(
+            controller: _pageController,
             scrollDirection: Axis.vertical,
             itemCount: mockVideos.length,
-            itemBuilder: (context, index) => _videoPage(mockVideos[index], index),
+            onPageChanged: (i) {
+              setState(() => _currentIndex = i);
+              // Show sign-in prompt after 3 swipes if guest and not yet shown.
+              if (!_promptShown &&
+                  i >= 3 &&
+                  ref.read(userStateProvider) == UserState.guest) {
+                _promptShown = true;
+                // Post-frame so the page-change animation completes first.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) showSignInSheet(context, ref);
+                });
+              }
+            },
+            itemBuilder: (context, index) => _videoPage(mockVideos[index]),
+          ),
+
+          // ── Persistent chrome — rendered ONCE, never scrolls ────────────
+
+          // Feed tabs (top centre)
+          SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 4),
+                _feedTabs(),
+              ],
+            ),
+          ),
+
+          // Search icon (top right)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 52,
+            right: 20,
+            child: _searchIcon(),
+          ),
+
+          // Action rail (right side)
+          Positioned(
+            right: 16,
+            bottom: 158,
+            child: _actionRail(video, _currentIndex),
+          ),
+
+          // Feed info — creator + caption + location (bottom left)
+          Positioned(
+            left: 20,
+            right: 76,
+            bottom: 118,
+            child: _feedInfo(video),
+          ),
+
+          // Bottom nav capsule
+          Positioned(
+            left: 18,
+            right: 18,
+            bottom: MediaQuery.of(context).padding.bottom + 20,
+            child: _bottomNav(context),
           ),
         ],
       ),
     );
   }
 
-  Widget _videoPage(VideoItem video, int index) {
+  // ── Per-page content: video + scrims only ─────────────────────────────────
+
+  Widget _videoPage(VideoItem video) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -90,36 +171,6 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
               ),
             ),
           ),
-        ),
-        SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 4),
-              _feedTabs(),
-            ],
-          ),
-        ),
-        Positioned(
-          top: MediaQuery.of(context).padding.top + 52,
-          right: 20,
-          child: _searchIcon(),
-        ),
-        Positioned(
-          right: 16,
-          bottom: 158,
-          child: _actionRail(video, index),
-        ),
-        Positioned(
-          left: 20,
-          right: 76,
-          bottom: 118,
-          child: _feedInfo(video),
-        ),
-        Positioned(
-          left: 18,
-          right: 18,
-          bottom: MediaQuery.of(context).padding.bottom + 20,
-          child: _bottomNav(context),
         ),
       ],
     );
@@ -180,7 +231,7 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
     );
   }
 
-  // ── Action rail ────────────────────────────────────────────────────────────
+  // ── Action rail ───────────────────────────────────────────────────────────
 
   Widget _actionRail(VideoItem video, int index) {
     final liked = _liked.contains(index);
@@ -358,12 +409,15 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              video.creatorHandle,
-              style: GoogleFonts.inter(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+            Flexible(
+              child: Text(
+                video.creatorHandle,
+                style: GoogleFonts.inter(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             if (video.verified) ...[
@@ -413,36 +467,26 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(100),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(100),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 11, color: Colors.white),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      video.location,
-                      style: GoogleFonts.inter(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+        GlassContainer(
+          borderRadius: AppRadii.pillBorder,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on_outlined, size: 11, color: Colors.white),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  video.location,
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
-                ],
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ],
@@ -454,22 +498,13 @@ class _VideoFeedScreenState extends ConsumerState<VideoFeedScreen> {
   Widget _bottomNav(BuildContext context) {
     Widget capsuleHalf(List<Widget> items) {
       return Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(100),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: 60,
-              decoration: BoxDecoration(
-                color: const Color(0xFF14100A).withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(100),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: items,
-              ),
-            ),
+        child: GlassContainer(
+          height: 60,
+          borderRadius: AppRadii.pillBorder,
+          blurSigma: 18,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: items,
           ),
         ),
       );

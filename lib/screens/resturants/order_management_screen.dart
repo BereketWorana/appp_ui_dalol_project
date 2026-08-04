@@ -1,8 +1,10 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 enum OrderStatus { pending, confirmed, ready, completed }
 
@@ -10,6 +12,7 @@ class RestaurantOrder {
   final String id;
   final String customerName;
   final String customerInitials;
+  final String? customerAvatar;
   final bool isDelivery;
   final List<String> items;
   final double total;
@@ -25,6 +28,7 @@ class RestaurantOrder {
     required this.total,
     required this.secondsToAccept,
     this.status = OrderStatus.pending,
+    this.customerAvatar,
   });
 }
 
@@ -36,11 +40,11 @@ class OrderManagementScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
-  static const _green = Color(0xFF6FC29B);
-  static const _rust = Color(0xFFE08361);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
+  static const _green = AppColors.success;
+  static const _rust = AppColors.error;
 
   int _selectedTab = 0;
   Timer? _timer;
@@ -50,6 +54,7 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
       id: '#4821',
       customerName: 'Helen M.',
       customerInitials: 'HM',
+      customerAvatar: 'assets/images/avatars/helen_m.png',
       isDelivery: true,
       items: const ['1× Doro Wat — ETB 320', '2× Tibs — ETB 560', '1× Coffee Ceremony — ETB 120'],
       total: 1000,
@@ -59,6 +64,7 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
       id: '#4820',
       customerName: 'Dawit T.',
       customerInitials: 'DT',
+      customerAvatar: 'assets/images/avatars/dawit_t.png',
       isDelivery: false,
       items: const ['1× Shiro — ETB 210', '1× Tej — ETB 150'],
       total: 360,
@@ -68,6 +74,7 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
       id: '#4819',
       customerName: 'Selam B.',
       customerInitials: 'SB',
+      customerAvatar: 'assets/images/avatars/selam_b.png',
       isDelivery: true,
       items: const ['2× Doro Wat — ETB 640'],
       total: 640,
@@ -142,7 +149,7 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
                         top: 8, right: 9,
                         child: Container(
                           width: 7, height: 7,
-                          decoration: BoxDecoration(color: _green, shape: BoxShape.circle, border: Border.all(color: const Color(0xFF14101A), width: 1.5)),
+                          decoration: BoxDecoration(color: _green, shape: BoxShape.circle, border: Border.all(color: AppColors.darkSurface, width: 1.5)),
                         ),
                       ),
                     ],
@@ -207,13 +214,13 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? const Color(0xFF15120E) : _cream)),
+            Text(label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? AppColors.darkOnAccent : _cream)),
             if (badge != null && badge > 0) ...[
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(
-                  color: selected ? const Color(0xFF15120E).withValues(alpha: 0.25) : _rust.withValues(alpha: 0.9),
+                  color: selected ? AppColors.darkOnAccent.withValues(alpha: 0.25) : _rust.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Text('$badge', style: GoogleFonts.inter(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
@@ -282,8 +289,11 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
               children: [
                 Container(
                   width: 26, height: 26,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFE3A93F), Color(0xFFC47F2A)])),
-                  child: Center(child: Text(order.customerInitials, style: GoogleFonts.fraunces(fontSize: 10, fontWeight: FontWeight.w700, color: const Color(0xFF15120E)))),
+                  clipBehavior: Clip.hardEdge,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [AppColors.accent, Color(0xFFC47F2A)])),
+                  child: order.customerAvatar != null
+                      ? Image.asset(order.customerAvatar!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initialsFallback(order.customerInitials))
+                      : _initialsFallback(order.customerInitials),
                 ),
                 const SizedBox(width: 8),
                 Text(order.customerName, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: _cream)),
@@ -331,7 +341,7 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                         ),
-                        child: Text('Accept order', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w800, color: const Color(0xFF15120E))),
+                        child: Text('Accept order', style: GoogleFonts.inter(fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.darkOnAccent)),
                       ),
                     ],
                   ),
@@ -345,41 +355,30 @@ class _OrderManagementScreenState extends ConsumerState<OrderManagementScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: _cream, size: 15)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding, BoxBorder? border}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: border,
+      ),
+      child: GlassContainer(
+        borderRadius: BorderRadius.circular(20),
+        padding: padding ?? const EdgeInsets.all(16),
+        child: child,
       ),
     );
+  }
+
+  Widget _initialsFallback(String initials) {
+    return Center(child: Text(initials, style: GoogleFonts.fraunces(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.darkOnAccent)));
   }
 }

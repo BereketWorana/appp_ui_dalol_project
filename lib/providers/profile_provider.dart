@@ -18,7 +18,7 @@ class PersonalProfileState {
     this.year = '1998',
     this.gender = 'Male',
     this.city = 'Addis Ababa',
-    this.avatarPath,
+    this.avatarPath = 'assets/images/avatars/selam_b.png',
   });
 
   PersonalProfileState copyWith({

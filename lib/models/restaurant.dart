@@ -7,6 +7,8 @@ class Restaurant {
   final double rating;
   final int reviewCount;
   final bool verified;
+  final String? coverPath;
+  final List<String> galleryUrls;
 
   const Restaurant({
     required this.id,
@@ -17,6 +19,8 @@ class Restaurant {
     required this.rating,
     required this.reviewCount,
     this.verified = true,
+    this.coverPath,
+    this.galleryUrls = const [],
   });
 }
 
@@ -29,6 +33,11 @@ final List<Restaurant> mockRestaurants = [
     avgPrice: 180,
     rating: 4.7,
     reviewCount: 156,
+    coverPath: 'assets/images/restaurants/ben_abeba.jpg',
+    galleryUrls: [
+      'assets/images/restaurants/ben_abeba_gal1.jpg',
+      'assets/images/restaurants/ben_abeba_gal2.jpg',
+    ],
   ),
   const Restaurant(
     id: 'habesha-2000',
@@ -38,6 +47,11 @@ final List<Restaurant> mockRestaurants = [
     avgPrice: 220,
     rating: 4.6,
     reviewCount: 203,
+    coverPath: 'assets/images/restaurants/habesha_2000.jpg',
+    galleryUrls: [
+      'assets/images/restaurants/habesha_2000_gal1.jpg',
+      'assets/images/restaurants/habesha_2000_gal2.jpg',
+    ],
   ),
   const Restaurant(
     id: 'lucy-restaurant',
@@ -47,5 +61,10 @@ final List<Restaurant> mockRestaurants = [
     avgPrice: 250,
     rating: 4.8,
     reviewCount: 89,
+    coverPath: 'assets/images/restaurants/lucy_restaurant.jpg',
+    galleryUrls: [
+      'assets/images/restaurants/lucy_restaurant_gal1.jpg',
+      'assets/images/restaurants/lucy_restaurant_gal2.jpg',
+    ],
   ),
 ];

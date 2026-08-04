@@ -1,10 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../router/app_router.dart';
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 enum PayoutMethod { bank, telebirr, wallet }
 
@@ -18,9 +19,9 @@ class CreatorProfileSetupScreen extends ConsumerStatefulWidget {
 
 class _CreatorProfileSetupScreenState
     extends ConsumerState<CreatorProfileSetupScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
 
   PayoutMethod _selectedMethod = PayoutMethod.bank;
 
@@ -55,7 +56,7 @@ class _CreatorProfileSetupScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-              _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+              GlassBackButton(onPressed: () => context.pop()),
               const SizedBox(height: 22),
               _pill('Final step · Creator'),
               const SizedBox(height: 10),
@@ -118,7 +119,8 @@ class _CreatorProfileSetupScreenState
                 ),
               ],
               const SizedBox(height: 22),
-              _glassBox(
+              GlassContainer(
+          borderRadius: BorderRadius.circular(16),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -171,11 +173,11 @@ class _CreatorProfileSetupScreenState
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF15120E),
+                          color: AppColors.darkOnAccent,
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Icon(Icons.arrow_forward, size: 16, color: Color(0xFF15120E)),
+                      const Icon(Icons.arrow_forward, size: 16, color: AppColors.darkOnAccent),
                     ],
                   ),
                 ),
@@ -218,10 +220,17 @@ class _CreatorProfileSetupScreenState
     final isSelected = _selectedMethod == method;
     return GestureDetector(
       onTap: () => setState(() => _selectedMethod = method),
-      child: _glassBox(
-        border: isSelected ? Border.all(color: _gold, width: 1.5) : null,
-        child: Row(
-          children: [
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: isSelected ? Border.all(color: _gold, width: 1.5) : null,
+        ),
+        child: GlassContainer(
+          borderRadius: BorderRadius.circular(16),
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
             Container(
               width: 40,
               height: 40,
@@ -265,10 +274,11 @@ class _CreatorProfileSetupScreenState
                 ),
               ),
               child: isSelected
-                  ? const Icon(Icons.check, size: 12, color: Color(0xFF15120E))
+                  ? const Icon(Icons.check, size: 12, color: AppColors.darkOnAccent)
                   : null,
             ),
           ],
+          ),
         ),
       ),
     );
@@ -277,7 +287,8 @@ class _CreatorProfileSetupScreenState
   Widget _textField(TextEditingController controller) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: _glassBox(
+      child: GlassContainer(
+          borderRadius: BorderRadius.circular(16),
         child: TextField(
           controller: controller,
           style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: _cream),
@@ -303,7 +314,8 @@ class _CreatorProfileSetupScreenState
   }
 
   Widget _pill(String text) {
-    return _glassBox(
+    return GlassContainer(
+          borderRadius: BorderRadius.circular(16),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -323,47 +335,4 @@ class _CreatorProfileSetupScreenState
     );
   }
 
-  Widget _circleBtn(IconData icon, VoidCallback onTap, {Color? iconColor}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: iconColor ?? _cream, size: 15),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _glassBox({
-    required Widget child,
-    EdgeInsetsGeometry? padding,
-    BoxBorder? border,
-  }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: border ?? Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
 }

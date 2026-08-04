@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     Future<void>.delayed(const Duration(milliseconds: 2400), () {
       if (!mounted) return;
-      context.go(AppRoutes.phoneEntry);
+      context.go(AppRoutes.videoFeed);
     });
   }
 

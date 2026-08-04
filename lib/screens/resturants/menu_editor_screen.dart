@@ -1,7 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import '../../theme/theme.dart';
+import '../../widgets/widgets.dart';
 
 class MenuEditorItem {
   final String name;
@@ -9,6 +12,7 @@ class MenuEditorItem {
   final double price;
   final String? tag;
   bool available;
+  final String? imagePath;
 
   MenuEditorItem({
     required this.name,
@@ -16,6 +20,7 @@ class MenuEditorItem {
     required this.price,
     this.tag,
     this.available = true,
+    this.imagePath,
   });
 }
 
@@ -27,22 +32,22 @@ class MenuEditorScreen extends ConsumerStatefulWidget {
 }
 
 class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
-  static const _gold = Color(0xFFE3A93F);
-  static const _bgDark = Color(0xFF0A0A0A);
-  static const _cream = Color(0xFFF4EEE0);
-  static const _rust = Color(0xFFE08361);
+  static const _gold = AppColors.accent;
+  static const _bgDark = AppColors.darkBg;
+  static const _cream = AppColors.cream;
+  static const _rust = AppColors.error;
 
   int _selectedCategory = 0;
   final _categories = const ['Main dishes', 'Vegetarian', 'Drinks', 'Desserts'];
 
   final List<MenuEditorItem> _mainDishes = [
-    MenuEditorItem(name: 'Doro Wat', description: 'Slow-cooked chicken in berbere sauce, served with injera.', price: 320, tag: 'Spicy'),
-    MenuEditorItem(name: 'Tibs', description: 'Sautéed beef with onions, peppers, and rosemary.', price: 280),
-    MenuEditorItem(name: 'Kitfo', description: 'Minced raw beef seasoned with mitmita and spiced butter.', price: 350, available: false),
+    MenuEditorItem(name: 'Doro Wat', description: 'Slow-cooked chicken in berbere sauce, served with injera.', price: 320, tag: 'Spicy', imagePath: 'assets/images/menu/doro_wat.jpg'),
+    MenuEditorItem(name: 'Tibs', description: 'Sautéed beef with onions, peppers, and rosemary.', price: 280, imagePath: 'assets/images/menu/tibs.jpg'),
+    MenuEditorItem(name: 'Kitfo', description: 'Minced raw beef seasoned with mitmita and spiced butter.', price: 350, available: false, imagePath: 'assets/images/menu/kitfo.jpg'),
   ];
 
   final List<MenuEditorItem> _vegetarian = [
-    MenuEditorItem(name: 'Shiro', description: 'Spiced chickpea stew, served with injera.', price: 210),
+    MenuEditorItem(name: 'Shiro', description: 'Spiced chickpea stew, served with injera.', price: 210, imagePath: 'assets/images/menu/shiro.jpg'),
   ];
 
   @override
@@ -69,7 +74,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _circleBtn(Icons.arrow_back, () => Navigator.of(context).maybePop()),
+                      _circleBtn(Icons.arrow_back, () => context.pop()),
                       Text('Edit menu', style: GoogleFonts.fraunces(fontStyle: FontStyle.italic, fontSize: 20, fontWeight: FontWeight.w600, color: _cream)),
                       _circleBtn(Icons.add, () {}, gold: true),
                     ],
@@ -100,7 +105,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                             color: selected ? _gold : null,
                             child: Text(_categories[i],
-                                style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? const Color(0xFF15120E) : _cream)),
+                                style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w700, color: selected ? AppColors.darkOnAccent : _cream)),
                           ),
                         );
                       },
@@ -152,7 +157,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
           boxShadow: [BoxShadow(color: _gold.withValues(alpha: 0.5), blurRadius: 20, offset: const Offset(0, 8))],
         ),
         child: IconButton(
-          icon: const Icon(Icons.add, color: Color(0xFF15120E)),
+          icon: const Icon(Icons.add, color: AppColors.darkOnAccent),
           onPressed: () {},
         ),
       ),
@@ -167,7 +172,12 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
         child: _glassBox(
           child: Row(
             children: [
-              Container(width: 58, height: 58, decoration: BoxDecoration(color: const Color(0xFF4A3320), borderRadius: BorderRadius.circular(12))),
+              item.imagePath != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(item.imagePath!, width: 58, height: 58, fit: BoxFit.cover),
+                    )
+                  : Container(width: 58, height: 58, decoration: BoxDecoration(color: const Color(0xFF4A3320), borderRadius: BorderRadius.circular(12))),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -226,41 +236,29 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap, {bool gold = false}) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: gold ? _gold : _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: gold ? _gold : _cream, size: 15)),
     );
   }
 
   Widget _glassBox({required Widget child, EdgeInsetsGeometry? padding, Color? color}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: color ?? Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(18),
-            border: color == null ? Border.all(color: Colors.white.withValues(alpha: 0.22)) : null,
-          ),
-          child: child,
+    if (color != null) {
+      return Container(
+        padding: padding ?? const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(18),
         ),
-      ),
+        child: child,
+      );
+    }
+    return GlassContainer(
+      borderRadius: BorderRadius.circular(18),
+      padding: padding ?? const EdgeInsets.all(14),
+      child: child,
     );
   }
 }

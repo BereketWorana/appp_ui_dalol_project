@@ -41,7 +41,7 @@ class SearchResultsScreen extends StatelessWidget {
                           itemBuilder: (context, index) {
                             final h = results[index];
                             return _HotelCard(hotel: h, onTap: () {
-                              context.go('/hotel/${Uri.encodeComponent(h.id)}');
+                              context.push('/hotel/${Uri.encodeComponent(h.id)}');
                             });
                           },
                         ),
@@ -74,7 +74,12 @@ class _HotelCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(width: 84, height: 84, color: Colors.grey.shade300),
+              hotel.coverPath != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(hotel.coverPath!, width: 84, height: 84, fit: BoxFit.cover),
+                    )
+                  : Container(width: 84, height: 84, color: Colors.grey.shade300),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

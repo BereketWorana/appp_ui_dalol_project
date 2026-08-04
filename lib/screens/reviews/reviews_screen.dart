@@ -57,8 +57,9 @@ class _ReviewsScreenState extends ConsumerState<ReviewsScreen>
       name: 'Helen M.',
       date: 'Sep 3 · Stayed 4 nights',
       rating: 5,
-      gradStart: Color(0xFFE3A93F),
+      gradStart: AppColors.accent,
       gradEnd: Color(0xFFC47F2A),
+      avatarPath: 'assets/images/avatars/helen_m.png',
       text:
           'Stunning views over the escarpment from our rooftop suite. The breakfast was exceptional — fresh injera and tibs every morning. Staff went out of their way to arrange transport to the rock churches at dawn. Absolutely worth every Birr.',
       helpfulCount: 24,
@@ -70,6 +71,7 @@ class _ReviewsScreenState extends ConsumerState<ReviewsScreen>
       rating: 4,
       gradStart: Color(0xFF8AC4A8),
       gradEnd: Color(0xFF4D8A6F),
+      avatarPath: 'assets/images/avatars/dawit_t.png',
       text:
           'Great location, very clean. WiFi was a bit slow in the evenings but the staff were incredibly warm. The traditional coffee ceremony on the rooftop at sunset was a highlight of the whole trip.',
       helpfulCount: 11,
@@ -259,7 +261,7 @@ class _ReadPanel extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: filterLabels.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, i) {
                 final active = i == selectedFilterIndex;
                 return GestureDetector(
@@ -356,18 +358,15 @@ class _ReviewCard extends StatelessWidget {
                 Container(
                   width: 36,
                   height: 36,
+                  clipBehavior: Clip.hardEdge,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
                         colors: [review.gradStart, review.gradEnd]),
                   ),
-                  child: Center(
-                    child: Text(review.initials,
-                        style: GoogleFonts.fraunces(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.darkOnAccent)),
-                  ),
+                  child: review.avatarPath != null
+                      ? Image.asset(review.avatarPath!, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initialsFallback(review.initials))
+                      : _initialsFallback(review.initials),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -427,6 +426,16 @@ class _ReviewCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _initialsFallback(String initials) {
+    return Center(
+      child: Text(initials,
+          style: GoogleFonts.fraunces(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.darkOnAccent)),
     );
   }
 }
@@ -631,6 +640,7 @@ class _MockReview {
   final Color gradEnd;
   final String text;
   final int helpfulCount;
+  final String? avatarPath;
 
   const _MockReview({
     required this.initials,
@@ -641,5 +651,6 @@ class _MockReview {
     required this.gradEnd,
     required this.text,
     required this.helpfulCount,
+    this.avatarPath,
   });
 }

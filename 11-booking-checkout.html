@@ -154,6 +154,9 @@
   .cancel-notice svg{ width:14px; height:14px; flex-shrink:0; margin-top:1px; color:#6FC29B; }
   .cn-text{ font-size:11.5px; line-height:1.5; }
   .cn-text b{ font-weight:800; }
+
+  /* Payment method cards — reuse room-card pattern */
+  .pay-icon{ width:44px; height:44px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 </style>
 </head>
 <body>
@@ -301,6 +304,39 @@
       <span class="bt-lbl">Total</span>
       <span class="bt-val">ETB 11,360</span>
     </div>
+
+    <!-- Payment method -->
+    <div class="section-lbl txt-faint" style="margin-top:22px;">Choose payment method</div>
+    <div class="glass room-card pay-card selected txt-primary" id="pay-telebirr">
+      <div class="pay-icon" style="background:rgba(227,169,63,0.14);">
+        <svg viewBox="0 0 256 256" fill="#E3A93F" width="22" height="22"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/><rect x="56" y="56" width="144" height="144" rx="24" fill="rgba(227,169,63,0.18)"/><path d="M168,104H136V88a8,8,0,0,0-16,0v16H88a8,8,0,0,0,0,16h32v48a8,8,0,0,0,16,0V120h32a8,8,0,0,0,0-16Z" fill="#E3A93F"/></svg>
+      </div>
+      <div class="room-info">
+        <div class="room-name">Telebirr</div>
+        <div class="room-meta txt-dim">Instant · Ethiopian mobile wallet</div>
+      </div>
+      <div class="room-radio on"><svg viewBox="0 0 256 256" fill="#15120E"><polyline points="40,128 96,184 216,72" stroke="#15120E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+    </div>
+    <div class="glass room-card pay-card txt-primary" id="pay-cbe">
+      <div class="pay-icon" style="background:rgba(227,169,63,0.14);">
+        <svg viewBox="0 0 256 256" fill="#E3A93F" width="22" height="22"><rect x="32" y="80" width="192" height="136" rx="16" fill="none" stroke="#E3A93F" stroke-width="16"/><path d="M32,112H224" stroke="#E3A93F" stroke-width="16" stroke-linecap="round"/><circle cx="72" cy="152" r="12" fill="#E3A93F"/></svg>
+      </div>
+      <div class="room-info">
+        <div class="room-name">CBE Birr</div>
+        <div class="room-meta txt-dim">Commercial Bank of Ethiopia</div>
+      </div>
+      <div class="room-radio off"></div>
+    </div>
+    <div class="glass room-card pay-card txt-primary" id="pay-card" style="margin-bottom:24px;">
+      <div class="pay-icon" style="background:rgba(227,169,63,0.14);">
+        <svg viewBox="0 0 256 256" fill="#E3A93F" width="22" height="22"><rect x="32" y="56" width="192" height="144" rx="16" fill="none" stroke="#E3A93F" stroke-width="16"/><path d="M32,96H224" stroke="#E3A93F" stroke-width="16" stroke-linecap="round"/><rect x="48" y="120" width="56" height="16" rx="4" fill="#E3A93F"/></svg>
+      </div>
+      <div class="room-info">
+        <div class="room-name">Bank Card</div>
+        <div class="room-meta txt-dim">Visa · Mastercard · Amex</div>
+      </div>
+      <div class="room-radio off"></div>
+    </div>
   </div>
 
   <!-- Sticky checkout bar -->
@@ -324,9 +360,24 @@
       document.getElementById('stage').classList.toggle('light', btn.dataset.mode === 'light');
     });
   });
-  document.querySelectorAll('.room-card').forEach(card => {
+  // Room cards (exclude pay-cards)
+  document.querySelectorAll('.room-card:not(.pay-card)').forEach(card => {
     card.addEventListener('click', () => {
-      document.querySelectorAll('.room-card').forEach(c => {
+      document.querySelectorAll('.room-card:not(.pay-card)').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('.room-radio').className = 'room-radio off';
+        c.querySelector('.room-radio').innerHTML = '';
+      });
+      card.classList.add('selected');
+      const r = card.querySelector('.room-radio');
+      r.className = 'room-radio on';
+      r.innerHTML = '<svg viewBox="0 0 256 256" fill="#15120E"><polyline points="40,128 96,184 216,72" stroke="#15120E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+    });
+  });
+  // Payment cards are scoped separately so they don't interfere with room selection
+  document.querySelectorAll('.pay-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.pay-card').forEach(c => {
         c.classList.remove('selected');
         c.querySelector('.room-radio').className = 'room-radio off';
         c.querySelector('.room-radio').innerHTML = '';

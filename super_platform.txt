@@ -1,0 +1,1077 @@
+Software Requirements Specification (SRS)
+For: Ethiopian Tourism & Hospitality Super Platform (MobileFirst, TikTok-Style)
+
+Table of Contents
+1.Introduction
+•1.1 Purpose
+•1.2 Document Conventions
+•1.3 Intended Audience and Reading Suggestions
+•1.4 Product Scope
+•1.5 References
+2.Overall Description
+•2.1 Product Perspective
+•2.2 Product Functions
+•2.3 User Characteristics
+•2.4 Operating Environment
+3.System Features and Requirements
+•3.1 Functional Requirements (Mapped to Microservices)
+•3.1.1 Identity & Authentication → Auth Service
+•3.1.2 User Management & Onboarding → User Profile Service
+•3.1.3 Hotels & Bookings → Booking Service
+•3.1.4 Restaurants & Food Ordering → Booking Service
+•3.1.5 Events & Tourism Packages → Booking Service
+•3.1.6 Social Media & Advertising (TikTok-Style) → Video Feed Service + Advertising
+Service
+•3.1.7 Payment & Wallet → Payment Service
+•3.1.8 Rating & Review Engine → Review Service
+•3.1.9 AI Recommendation Engine → Recommendation Service
+•3.1.10 Notification & Communication → Notification Service
+•3.1.11 Search & Discovery → Search Service
+•3.1.12 Content Moderation → Moderation Service
+•3.1.13 Analytics & Reporting → Analytics Service
+•3.1.14 File Management → File Service
+
+•3.2 External Interface Requirements
+•3.3 Non-Functional Requirements
+
+1. Introduction
+1.1 Purpose
+The purpose of this document is to provide a comprehensive Software Requirements
+Specification (SRS) for the Ethiopian Super Platform, a unified digital ecosystem for
+hospitality, tourism, and social commerce. This document defines the functional and
+non-functional requirements necessary for the design, development, and validation
+of a scalable, secure, and localization-ready platform. It serves as a formal agreement
+between stakeholders and the development team on what the system will deliver.
+
+1.2 Document Conventions
+•Must, Shall, Will: These keywords indicate mandatory requirements that must be
+implemented.
+•Should: This keyword indicates a recommended requirement that is not mandatory
+but highly desirable.
+•May: This keyword indicates an optional requirement that is a possible addition.
+•RFC 2119: This document adheres to the key words for use in RFCs to Indicate
+Requirement Levels.
+
+1.3 Intended Audience and Reading Suggestions
+This document is intended for the following stakeholders:
+•Project Managers: To understand the project scope and manage the development
+roadmap.
+•Software Developers and Engineers: To provide a clear technical specification for
+implementation.
+•Quality Assurance (QA) Team: To create test plans and validate system functionality
+against requirements.
+
+•Business Stakeholders and Investors: To gain a comprehensive understanding of
+the platform's capabilities.
+•UI/UX Designers: To understand the user flows and functional modules.
+•DevOps Engineers: To understand the microservices architecture and deployment
+requirements.
+
+1.4 Product Scope
+The Ethiopian Super Platform aims to revolutionize the tourism and hospitality
+sector in Ethiopia by creating a single, integrated digital marketplace. It bridges the
+gap between service providers (hotels, restaurants, tour operators, event organizers)
+and consumers (travelers, locals). The system integrates TikTok-style short-video
+social advertising to enable service discovery and facilitate instant booking, thus
+fostering digital transformation within the Ethiopian tourism ecosystem. This
+platform acts as a foundational step to address challenges like limited digital literacy
+and infrastructure gaps by providing a unified, accessible solution.
+
+1.5 References
+•Ethiopian Super Platform Design Document (3).pdf: The primary source
+document describing the platform's vision, core modules, and architecture.
+•Digital Ethiopia 2025 - A Strategy for Ethiopia Inclusive Prosperity: For alignment
+with national digital transformation goals.
+•Telebirr In-App Purchase SDK Documentation: For payment integration
+specifications.
+•Flutter Documentation: For cross-platform mobile app development.
+
+2. Overall Description
+2.1 Product Perspective
+The system is a new, self-contained product that functions as a comprehensive digital
+concierge and booking engine for the Ethiopian tourism market. It operates as a
+cloud-based, multi-tenant platform accessible via native mobile
+applications (Android and iOS) with the mobile app as the primary user touchpoint.
+
+The system architecture is based on scalable microservices orchestrated by an API
+Gateway. It follows an offline-first data layer architecture to ensure core
+functionality even with intermittent internet connectivity.
+
+2.2 Product Functions
+The platform combines several core functions into a unified system:
+•Discovery: Users can discover hotels, restaurants, events, and tours through a
+personalized short-video feed and search functionality.
+•Booking & Ordering: Users can book hotel rooms, order restaurant food, and
+purchase tickets for events directly from the platform.
+•Advertising (Social Media): Businesses can create, target, and deploy short-video
+ad campaigns. The platform's AI engine distributes these ads to relevant users.
+•Transactions: Secure payment processing via a local payment gateway (Telebirr),
+supporting mobile money and adhering to Ethiopian tax regulations (e.g., 15% VAT).
+•Reviews & Ratings: A universal, weighted rating system to build trust and aid user
+decision-making.
+•User & Creator Economy: Supports individual creators, influencers, and businesses
+in monetizing content and services.
+
+2.3 User Characteristics
+•General Users (Consumers): Individuals seeking tourism and hospitality services.
+They use the platform for discovery, booking, payments, and leaving reviews. They
+may have varying levels of digital literacy. They typically use Android devices (94.7%
+market share) and rely on 4G networks.
+•Businesses (Merchants): Hotel managers, restaurant owners, tour operators, and
+event organizers. They use the platform to manage listings, inventory, bookings, and
+create ad campaigns.
+•Creators/Influencers: Individuals who create video content and can earn revenue
+through the platform.
+•System Administrators: Internal staff responsible for platform maintenance, user
+management, and overall system health.
+
+2.4 Operating Environment
+•Network: Internet connectivity is required. The platform must be optimized for
+various network conditions prevalent in Ethiopia, including 4G and potentially lowerbandwidth scenarios.
+•Platforms: The primary user interface is the native mobile application for Android
+5.0+ (ARM64-v8a architecture) and iOS 13.4+.
+•Server Environment: A cloud-native environment (AWS, Azure, or Google Cloud)
+using microservices, containerization (Docker, Kubernetes), and a robust API
+Gateway (Kong/KrakenD).
+•Offline Mode: The mobile app must cache critical data locally
+using ObjectBox or SQLite (Room) and support background synchronization
+via WorkManager (Android) and BackgroundTasks (iOS).
+
+3. System Features and Requirements (Mapped to
+Microservices)
+3.1 Functional Requirements
+3.1.1 Identity & Authentication → Auth Service
+Requirement ID
+
+Description
+The system must allow new users to
+
+REQ-AUTH-01
+
+register using an email address or
+phone number.
+
+Implementation Detail
+Phone number OTP verification is
+mandatory for Ethiopian users due to
+high mobile money penetration. Store
+hashed passwords using bcrypt/Argon2.
+
+The system must provide secure login
+REQ-AUTH-02
+
+using a username/email and password, Implement OAuth2/OIDC flow for social
+as well as social login options (e.g.,
+
+logins.
+
+Google, Facebook).
+REQ-AUTH-03
+
+The system must support distinct user
+
+Role-based access control (RBAC) enforced
+
+roles with specific permissions:
+
+via middleware. Roles stored as claims in
+
+Consumer, Business (Merchant), Creator, JWT.
+and Administrator. A business
+profile must be verified.
+
+Requirement ID
+
+Description
+
+Implementation Detail
+
+The system must use JSON Web Tokens JWT tokens signed with RS256. Access
+REQ-AUTH-04
+
+(JWT) for stateless authentication and
+
+tokens (short-lived) + refresh tokens
+
+session management for all API calls.
+
+(longer-lived).
+
+The system should implement device
+REQ-AUTH-05
+
+fingerprinting as an additional security
+layer for fraud detection and user
+
+Generate unique device fingerprint using
+hardware and software attributes. Bind
+JWT to fingerprint.
+
+verification.
+
+Microservice: auth-service
+Database: PostgreSQL (auth_db)
+Cache: Redis (JWT blacklist, OTP storage)
+3.1.2 User Management & Onboarding → User Profile Service
+Requirement ID
+
+REQ-USER-01
+
+Description
+
+Implementation Detail
+
+All users must be able to view and edit
+
+Profile picture uploaded to
+
+their personal information (name,
+
+S3/Cloudinary via pre-signed URLs from
+
+contact details, profile picture).
+
+File Service.
+
+Businesses must be able to create a
+comprehensive business profile
+REQ-USER-02
+
+including name, description, location
+(with map integration), contact info, and
+operating hours.
+
+KYC workflow: Business registration
+certificate and TIN upload required for
+verification. Geocoding via Google
+Maps/Mapbox API.
+
+Creators must be able to set up a profile, Creator profile includes payout
+REQ-USER-03
+
+link their content, and manage their
+
+information (bank account or mobile
+
+earnings.
+
+money number).
+
+Microservice: user-profile-service
+Database: PostgreSQL (user_db)
+3.1.3 Hotels & Bookings → Booking Service
+Requirement ID
+
+Description
+
+Implementation Detail
+
+REQ-HOTEL-01
+
+Business users must be able to
+
+Room inventory stored
+in Inventory_Calendar table with per-date
+
+add, edit, and delete hotel
+
+Requirement ID
+
+Description
+
+Implementation Detail
+
+properties and room details (type,
+price, amenities, availability,
+
+availability.
+
+images).
+
+REQ-HOTEL-02
+
+The system must manage real-time
+room availability and pricing.
+Users must be able to search for
+
+REQ-HOTEL-03
+
+hotels based on location, price
+range, ratings, and availability.
+
+Use Redis distributed locks for atomic
+inventory operations. Dynamic pricing
+supported.
+Search handled by Search Service
+(Elasticsearch).
+
+Users must be able to select a
+room, view a detailed summary,
+
+Booking flow: Hold inventory (10 min
+TTL in Redis) → Payment initiation → On
+a booking. The
+success, confirm booking →
+system must generate and send a Publish booking.created event to Kafka.
+booking confirmation via email or
+and proceed to payment to confirm
+
+REQ-HOTEL-04
+
+SMS.
+Users must be able to view, modify,
+or cancel their bookings.
+REQ-HOTEL-05
+
+Businesses must be able to view
+and manage all incoming bookings
+
+Cancellation policy configurable per
+hotel.
+
+for their property.
+
+Microservice: booking-service
+Database: PostgreSQL (booking_db)
+Cache: Redis (inventory availability, locks)
+3.1.4 Restaurants & Food Ordering → Booking Service
+Requirement ID
+
+Description
+
+Implementation Detail
+
+Business users must be able to list their
+REQ-REST-01
+
+restaurant, set operating hours, and upload Menu items cached in Redis for fast
+a digital menu with items, descriptions, and retrieval.
+prices.
+
+REQ-REST-02
+
+Users must be able to place pre-orders for
+
+Orders tracked with status: PENDING
+
+Requirement ID
+
+Description
+
+Implementation Detail
+
+dine-in or takeaway. Businesses must have a
+dashboard to view and manage incoming
+orders.
+Businesses should be able to update their
+REQ-REST-03
+
+→ CONFIRMED → READY →
+COMPLETED.
+Real-time menu updates via
+
+menu in real-time to reflect daily specials or WebSocket notifications to
+sold-out items.
+
+subscribed users.
+
+Microservice: booking-service (extends to restaurant orders)
+Database: PostgreSQL (booking_db)
+3.1.5 Events & Tourism Packages → Booking Service
+Requirement ID
+
+Description
+Organizers must be able to create events
+
+REQ-EVENT-01
+
+with details (date, time, location,
+description, ticket types, and pricing).
+Users must be able to browse events,
+
+REQ-EVENT-02
+
+select tickets, and purchase them via the
+platform's payment system. A digital
+ticket must be generated.
+
+Implementation Detail
+Event capacity tracked; ticket inventory
+managed similarly to hotel rooms.
+
+QR code generation for digital tickets.
+QR code is cryptographically signed to
+prevent forgery.
+
+Tour operators must be able to create and
+REQ-EVENT-03
+
+manage tour packages, including
+
+Tour packages are a bundle of services
+
+itineraries, guides, pricing, and available
+
+(hotel + transport + guide).
+
+dates.
+REQ-EVENT-04
+
+Users must be able to book tour packages Confirmation includes detailed itinerary
+and receive confirmation.
+
+and emergency contact.
+
+Microservice: booking-service (extends to events and tours)
+Database: PostgreSQL (booking_db)
+
+3.1.6 Social Media & Advertising (TikTok-Style) → Video Feed Service +
+Advertising Service
+Requirement ID Description
+Businesses and creators must be able to
+REQ-VIDEO-01
+
+upload short vertical videos (promotional
+content) to the platform.
+Users must be presented with a
+
+REQ-VIDEO-02
+
+personalized, scrollable video feed for
+discovering content, mirroring the
+TikTok/Reels experience.
+
+Implementation Detail
+Video upload via File Service (presigned URLs). Transcoding to ABR
+formats (1080p → 240p) via
+background worker.
+Vertical swipe navigation
+(PageView.builder in Flutter). Pre-cache
+next 2-3 videos during Wi-Fi.
+
+Videos must be embeddable with Call-toREQ-VIDEO-03
+
+CTA button overlays video player;
+stores entity_id metadata. Click
+directly book the featured service (e.g., "Book
+navigates directly to booking screen.
+Now," "View Menu," "Get Tickets").
+Action (CTA) buttons that allow users to
+
+Businesses must be able to select target
+REQ-VIDEO-04
+
+audiences for their ad campaigns based on
+demographics, interests, and location.
+Advertisers must be able to set a budget,
+
+REQ-VIDEO-05
+
+Advertising Service.
+Budget pacing algorithm prevents
+
+schedule campaigns, and view performance early depletion. Analytics from
+analytics (views, clicks, conversions).
+The system must have a mechanism for
+
+REQ-VIDEO-06
+
+Ad campaign targeting options in
+
+reviewing and moderating user-generated
+content to ensure it adheres to community
+guidelines.
+
+Analytics Service.
+AI moderation first pass; flagged
+content goes to manual moderation
+queue.
+
+Microservices:
+•video-feed-service (video upload, feed generation, engagement)
+•advertising-service (campaign management, targeting, budget pacing)
+Database: PostgreSQL (video_db, ad_db)
+Storage: AWS S3 / Cloudinary
+Queue: Kafka (video.uploaded, video.processed events)
+
+3.1.7 Payment & Wallet → Payment Service
+Requirement ID
+
+Description
+
+Implementation Detail
+
+REQ-PAY-01
+
+The system must integrate with a local Telebirr In-App Purchase
+SDK integration via Flutter bridge.
+Ethiopian payment gateway to support
+Backend generates receiveCode; mobile
+payments via bank cards, mobile
+app launches Telebirr payment screen.
+money (e.g., Telebirr), and other locally Webhook (notify_url) verification for final
+preferred methods.
+confirmation.
+The system should provide users with
+
+REQ-PAY-02
+
+an internal digital wallet for storing
+funds, receiving refunds, and making
+
+Wallet balance stored in payment_db.
+Top-up via Telebirr.
+
+quick payments.
+The system must automatically
+calculate and deduct platform
+REQ-PAY-03
+
+commissions and service fees from
+merchant payouts based on a
+configurable rate model.
+The system must generate a compliant
+
+REQ-PAY-04
+
+electronic invoice for each transaction,
+clearly displaying the VAT and the
+supplier's TIN.
+
+Commission (e.g., 10%) and VAT (15%
+on commission) deducted.
+Disbursement 48 hours after service
+completion.
+
+Invoice generation compliant with
+Ethiopian Revenue and Customs
+Authority (ERCA) requirements.
+
+Microservice: payment-service
+Database: PostgreSQL (payment_db)
+Cache: Redis (transaction state)
+Queue: Kafka (payment.success, disbursement.initiated events)
+3.1.8 Rating & Review Engine → Review Service
+Requirement ID
+
+Description
+Users must be able to rate and review any
+
+REQ-REVIEW-01
+
+bookable entity (hotel, restaurant, event,
+tour).
+
+REQ-REVIEW-02
+
+Implementation Detail
+Universal review system
+supporting multiple entity types.
+
+The system must use a weighted scoring
+
+Formula: (Verified_Rating * 0.7) +
+
+algorithm. Reviews from verified
+
+(Unverified_Rating * 0.3) *
+
+transactions must carry more weight than
+
+Recency_Factor. Recency: last 30
+
+Requirement ID
+
+Description
+
+Implementation Detail
+
+unverified ones. More recent reviews should
+also be given higher importance.
+The system should provide tools for
+REQ-REVIEW-03
+
+businesses to flag inappropriate reviews, but
+cannot delete them without admin approval.
+
+days = 1.0; 6+ months = 0.6.
+
+Flagged reviews sent to
+Moderation Service.
+
+Microservice: review-service
+Database: PostgreSQL (review_db)
+3.1.9 AI Recommendation Engine → Recommendation Service
+Requirement ID
+
+Description
+
+Implementation Detail
+
+The system must use an AI
+engine to recommend hotels, Embedding-based retrieval: User embeddings
+REQ-AI-01
+
+restaurants, events, and
+
+and entity embeddings computed via
+video content to users based collaborative filtering. Real-time updates via
+Kafka events (user.view, user.click, booking.created).
+on their behavior, past
+bookings, and preferences.
+
+Microservice: recommendation-service
+Database: PostgreSQL (ml_features_db)
+Vector DB: Pinecone / Milvus
+Queue: Kafka (user events for training)
+3.1.10 Notification & Communication → Notification Service
+Requirement ID
+
+Description
+The system must send real-time push
+notifications, in-app notifications, and
+
+REQ-NOTIFY-01
+
+emails/SMS for critical events like booking
+confirmations, order updates, and
+payment receipts.
+
+REQ-NOTIFY-02
+
+The system should offer a secure direct
+messaging feature for users to
+communicate with businesses for
+
+Implementation Detail
+Channel prioritization: Push for
+confirmations, SMS for
+reminders (higher open rate),
+email for receipts.
+WebSocket-based real-time chat.
+
+Requirement ID
+
+Description
+
+Implementation Detail
+
+inquiries or support.
+
+Microservice: notification-service
+Queue: Kafka (booking.created, payment.success, booking.reminder events)
+Integrations: Firebase Cloud Messaging (FCM), Twilio (SMS), SendGrid/AWS SES
+(email)
+3.1.11 Search & Discovery → Search Service
+Requirement ID
+
+Description
+
+Implementation Detail
+
+Users must be able to search for hotels, Elasticsearch indices for all entity
+REQ-SEARCH-01
+
+REQ-SEARCH-02
+
+restaurants, events, and tours based on
+
+types. Support for Amharic
+
+location, price range, ratings, and
+
+search using appropriate
+
+availability.
+
+analyzers.
+
+The system must provide autocomplete Autocomplete API returning typesuggestions for search queries.
+
+ahead suggestions.
+
+Microservice: search-service
+Database: Elasticsearch / Algolia
+3.1.12 Content Moderation → Moderation Service
+Requirement ID
+
+REQ-MOD-01
+
+REQ-MOD-02
+
+Description
+
+Implementation Detail
+
+The system must have a mechanism for
+
+AI moderation first pass;
+
+reviewing and moderating user-generated flagged content goes to manual
+content (videos, comments, reviews).
+
+moderation queue.
+
+Users must be able to report
+
+Reporting endpoint; reports
+
+inappropriate content.
+
+reviewed by admins.
+
+Microservice: moderation-service
+Database: PostgreSQL (moderation_db)
+Queue: Kafka (content.flagged events)
+
+3.1.13 Analytics & Reporting → Analytics Service
+Requirement ID Description
+The system must provide merchants
+REQ-ANALYTICS- with analytics on their content
+01
+
+performance (views, engagement,
+bookings).
+
+REQ-ANALYTICS- The system must provide creators with
+02
+
+analytics on their video performance.
+
+REQ-ANALYTICS- The system must provide administrators
+03
+
+with platform-wide analytics.
+
+Implementation Detail
+Dashboard metrics:
+impressions, clicks, conversion
+rate, revenue generated.
+Creator dashboard: views,
+likes, shares, CTA clicks,
+commissions earned.
+Admin dashboard: total users,
+bookings, revenue, active
+listings, growth trends.
+
+REQ-ANALYTICS- The system must collect and log user
+
+All user events streamed to
+
+04
+
+Kafka for processing.
+
+interactions for AI model training.
+
+Microservice: analytics-service
+Database: TimescaleDB (time-series data), ClickHouse (large-scale analytics)
+Queue: Kafka (all user events)
+3.1.14 File Management → File Service
+Requirement
+ID
+
+Description
+The system must support file uploads
+
+REQ-FILE-01
+
+(images, videos) with storage in cloud
+object storage.
+
+REQ-FILE-02
+
+REQ-FILE-03
+
+Implementation Detail
+
+Generate pre-signed URLs for
+direct S3/Cloudinary upload.
+
+The system must support file retrieval via
+
+CloudFront/Cloudinary CDN for
+
+CDN for fast delivery.
+
+video and image delivery.
+
+The system must support file deletion with Delete files from storage when
+proper cleanup.
+
+Microservice: file-service
+Storage: AWS S3 / Cloudinary
+CDN: CloudFront / Cloudinary CDN
+
+associated entity is deleted.
+
+3.2 External Interface Requirements
+Interface Type
+
+Description
+Intuitive, responsive native mobile apps
+
+User Interfaces
+
+for Android and iOS. The mobile app must
+
+(Mobile)
+
+support gesture-based navigation (swipe
+up/down) for the video feed.
+
+Payment Gateway
+
+Integration with Telebirr In-App Purchase
+
+(Telebirr)
+
+SDK for mobile money payments.
+
+Integration Details
+Flutter cross-platform framework.
+Android 5.0+ (ARM64-v8a); iOS
+13.4+.
+telebirr_inapp_purchase_plus Flutter
+
+bridge. Webhook (notify_url) for
+final confirmation.
+
+Integration with SMS provider for
+SMS Gateway
+
+transactional notifications (OTP, booking Twilio / Africa's Talking SMS API.
+reminders).
+Integration with email provider for
+
+Email Gateway
+
+receipts and confirmations.
+
+SendGrid / Amazon SES.
+Firebase Cloud Messaging (FCM)
+
+Integration with push notification service for Android; Apple Push
+
+Push Notifications
+
+for real-time alerts.
+
+Notification Service (APNs) for
+iOS.
+
+Geolocation Services
+
+Analytics &
+Monitoring
+
+Integration with mapping services for
+
+Google Maps Platform / Mapbox
+
+location search and display.
+
+API.
+
+Integration with platforms for
+
+Datadog / New Relic for
+
+performance monitoring and business
+
+monitoring; Mixpanel / Amplitude
+
+intelligence.
+
+for user analytics.
+
+3.3 Non-Functional Requirements
+Category
+
+Performance
+
+Performance
+
+Requirement
+API response time must be under 500ms for
+95% of requests.
+
+Details
+Caching (Redis) and database
+indexing to optimize query
+performance.
+
+Video feed must load smoothly with minimal Adaptive Bitrate Streaming (ABR)
+buffering.
+
+for variable network conditions.
+
+Category
+
+Requirement
+
+Details
+First video loads within 2 seconds
+on 4G.
+
+Performance
+
+Mobile app cold start must be under 3
+
+Lazy loading, code splitting, and
+
+seconds on mid-range Android devices.
+
+optimized asset delivery.
+
+The system must be designed as a set of
+Scalability
+
+stateless microservices to allow for
+horizontal scaling.
+
+Scalability
+
+Reliability
+
+Reliability
+
+Security
+
+The system must handle traffic spikes during
+holidays and festivals.
+
+The system should guarantee 99.9% uptime.
+
+Kubernetes Horizontal Pod
+Autoscaler (HPA) based on
+CPU/memory or custom metrics
+(e.g., request rate).
+Auto-scaling policies; database
+read replicas; CDN for
+static/video content.
+Multi-AZ deployment; health
+checks; automatic failover.
+
+A robust disaster recovery and backup
+
+RTO: 4 hours; RPO: 1 hour. Daily
+
+plan must be in place.
+
+backups to secondary region.
+
+All API calls must be over HTTPS (TLS 1.3).
+
+SSL/TLS termination at API
+Gateway.
+RS256 signing algorithm; access
+
+Security
+
+JWT tokens must be encrypted and signed.
+
+tokens short-lived (15 min);
+refresh tokens (7 days).
+
+Security
+
+Security
+
+Security
+
+Localization
+
+Localization
+
+Sensitive user data must be stored in
+
+AES-256 encryption for PII data at
+
+encrypted form.
+
+rest.
+
+Rate limiting must be enforced to prevent
+
+Per IP + Device Fingerprint rate
+limiting at API Gateway.
+
+brute-force attacks.
+Webhook callbacks must be verified using
+HMAC-SHA256 signatures.
+
+Prevent Man-in-the-Middle
+(MITM) spoofing of payment
+callbacks.
+
+Flutter arb resource files
+(en.arb, am.arb). RTL support if
+languages, including Amharic and English.
+required.
+The platform must support multiple
+
+The user interface and system
+
+All static text externalized;
+
+messages must be easily localizable.
+
+dynamic content can be
+
+Category
+
+Requirement
+
+Details
+translated via AI.
+Offline-first: Local database
+
+Offline Support
+
+The mobile app must function with
+
+(ObjectBox/SQLite) as canonical
+
+intermittent internet connectivity.
+
+data source. Background sync via
+WorkManager/BackgroundTasks.
+Booking requests stored locally
+
+Offline Support
+
+Users must be able to initiate bookings while
+offline.
+
+and synced when connectivity is
+restored. Conflict resolution: lastwrite-wins; bookings validated
+with backend on sync.
+VAT (15%) calculation and
+
+Regulatory
+
+The system must comply with all relevant
+
+invoicing compliant with
+
+Compliance
+
+Ethiopian regulations.
+
+Ethiopian Revenue and Customs
+Authority (ERCA).
+
+Regulatory
+
+The system must generate compliant tax
+
+Supplier TIN displayed; VAT
+
+Compliance
+
+invoices.
+
+breakdown clearly shown.
+
+

@@ -1,0 +1,32 @@
+# Confirmed Download List
+
+- `assets/images/hotels/lucy_cover.jpg`: matched **"luxury hotel room ethiopia"**
+- `assets/images/hotels/lucy_gal1.jpg`: matched **"boutique hotel lobby africa"**
+- `assets/images/hotels/lucy_gal2.jpg`: matched **"hotel exterior addis ababa"**
+- `assets/images/hotels/tigist_cover.jpg`: matched **"boutique hotel lobby africa"**
+- `assets/images/hotels/tigist_gal1.jpg`: matched **"cozy guesthouse interior"**
+- `assets/images/hotels/tigist_gal2.jpg`: matched **"traditional ethiopian coffee area"**
+- `assets/images/hotels/roha_cover.jpg`: matched **"luxury resort exterior mountain"**
+- `assets/images/hotels/roha_gal1.jpg`: matched **"resort pool africa"**
+- `assets/images/hotels/roha_gal2.jpg`: matched **"modern hotel room landscape view"**
+- `assets/images/restaurants/ben_abeba.jpg`: matched **"ethiopian restaurant interior"**
+- `assets/images/restaurants/habesha_2000.jpg`: matched **"traditional ethiopian dining"**
+- `assets/images/restaurants/lucy_restaurant.jpg`: matched **"african restaurant cozy"**
+- `assets/images/events/rock_church_tour.jpg`: matched **"lalibela rock churches ethiopia"**
+- `assets/images/events/timkat_eve.jpg`: matched **"cultural festival celebration africa"**
+- `assets/images/events/simien_trek.jpg`: matched **"simien mountains trek ethiopia"**
+- `assets/images/events/addis_jazz.jpg`: matched **"concert night lights jazz"**
+- `assets/images/rooms/standard_room.jpg`: matched **"hotel standard room"**
+- `assets/images/rooms/deluxe_suite.jpg`: matched **"hotel suite bedroom"**
+- `assets/images/menu/doro_wat.jpg`: matched **"doro wat ethiopian food"**
+- `assets/images/menu/tibs.jpg`: matched **"tibs ethiopian food"**
+- `assets/images/menu/shiro.jpg`: matched **"shiro ethiopian food"**
+- `assets/images/menu/kitfo.jpg`: matched **"kitfo dish"**
+- `assets/images/menu/coffee_ceremony.jpg`: matched **"ethiopian coffee ceremony"**
+- `assets/images/menu/tej.jpg`: matched **"tej honey wine ethiopia"**
+- `assets/videos/feed_v1.mp4`: matched **"hotel walkthrough"**
+- `assets/videos/feed_v2.mp4`: matched **"travel ethiopia landscape"**
+- `assets/videos/feed_v3.mp4`: matched **"restaurant ambiance"**
+- `assets/images/avatars/helen_m.png`: DiceBear API (Seed: Helen)
+- `assets/images/avatars/dawit_t.png`: DiceBear API (Seed: Dawit)
+- `assets/images/avatars/selam_b.png`: DiceBear API (Seed: Selam)

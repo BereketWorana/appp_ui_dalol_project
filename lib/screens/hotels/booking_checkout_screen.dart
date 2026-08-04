@@ -1,11 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../models/hotel.dart';
-import '../../router/app_router.dart';
 import '../../theme/theme.dart';
 import '../../widgets/widgets.dart';
 
@@ -40,6 +38,9 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
 
   // Rooms: index of selected room
   int _selectedRoom = 0;
+
+  // Payment method
+  _PayMethod _selectedPayment = _PayMethod.telebirr;
 
   // Special requests
   final _requestController = TextEditingController(text: 'Early check-in if possible');
@@ -125,6 +126,16 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
                   const SizedBox(height: 20),
                   _sectionLabel('Price summary'),
                   _billSummary(),
+                  const SizedBox(height: 22),
+                  _sectionLabel('Choose payment method'),
+                  _paymentCard(_PayMethod.telebirr, Icons.phone_android_outlined,
+                      'Telebirr', 'Instant · Ethiopian mobile wallet'),
+                  const SizedBox(height: 10),
+                  _paymentCard(_PayMethod.cbeBirr, Icons.credit_card_outlined,
+                      'CBE Birr', 'Commercial Bank of Ethiopia'),
+                  const SizedBox(height: 10),
+                  _paymentCard(_PayMethod.bankCard, Icons.payment_outlined,
+                      'Bank Card', 'Visa · Mastercard · Amex'),
                 ],
               ),
             ),
@@ -175,17 +186,23 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
           // Photo placeholder
           Stack(
             children: [
-              Container(
-                height: 110,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF3A2E5A), Color(0xFF1A140E)],
-                  ),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
-                ),
-              ),
+              _hotel.coverPath != null
+                  ? ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                      child: Image.asset(_hotel.coverPath!, height: 110, width: double.infinity, fit: BoxFit.cover),
+                    )
+                  : Container(
+                      height: 110,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF3A2E5A), Color(0xFF1A140E)],
+                        ),
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                      ),
+                      child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 24)),
+                    ),
               Positioned(
                 top: 10,
                 left: 10,
@@ -571,75 +588,130 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
     );
   }
 
+  // ── Payment method selector ───────────────────────────────────────────────
+
+  Widget _paymentCard(
+    _PayMethod method,
+    IconData icon,
+    String title,
+    String subtitle,
+  ) {
+    final selected = _selectedPayment == method;
+    return GestureDetector(
+      onTap: () => setState(() => _selectedPayment = method),
+      child: _glassBox(
+        border: selected ? Border.all(color: _gold, width: 1.5) : null,
+        child: Row(
+          children: [
+            // Icon container — mirrors room thumb proportions
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: _gold.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: _gold),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: GoogleFonts.inter(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: _cream)),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: GoogleFonts.inter(
+                          fontSize: 10.5,
+                          color: _cream.withValues(alpha: 0.6))),
+                ],
+              ),
+            ),
+            // Radio dot — identical to _roomCard
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? _gold : Colors.transparent,
+                border: Border.all(
+                  color: selected ? _gold : _cream.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
+              ),
+              child: selected
+                  ? const Icon(Icons.check, size: 12, color: AppColors.darkOnAccent)
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ── Checkout bar ──────────────────────────────────────────────────────────
 
   Widget _checkoutBar() {
-    return ClipRRect(
+    return GlassContainer(
       borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$_nights nights · ${_adults + _children} guest${_adults + _children > 1 ? 's' : ''}',
+                  style: GoogleFonts.inter(
+                      fontSize: 10,
+                      color: _cream.withValues(alpha: 0.6)),
+                ),
+                Text(
+                  'ETB ${_total.toStringAsFixed(0)}',
+                  style: GoogleFonts.fraunces(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: _gold),
+                ),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$_nights nights · ${_adults + _children} guest${_adults + _children > 1 ? 's' : ''}',
+          GestureDetector(
+            onTap: () => context.pushNamed('payment-confirmation'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 22, vertical: 14),
+              decoration: BoxDecoration(
+                color: _gold.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(100),
+                boxShadow: [
+                  BoxShadow(
+                    color: _gold.withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Text('Pay & Confirm',
                       style: GoogleFonts.inter(
-                          fontSize: 10,
-                          color: _cream.withValues(alpha: 0.6)),
-                    ),
-                    Text(
-                      'ETB ${_total.toStringAsFixed(0)}',
-                      style: GoogleFonts.fraunces(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: _gold),
-                    ),
-                  ],
-                ),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.darkOnAccent)),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward,
+                      size: 13, color: AppColors.darkOnAccent),
+                ],
               ),
-              GestureDetector(
-                onTap: () => context.pushNamed('payment-confirmation'),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 22, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: _gold.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(100),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _gold.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Text('Pay & Confirm',
-                          style: GoogleFonts.inter(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.darkOnAccent)),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.arrow_forward,
-                          size: 13, color: AppColors.darkOnAccent),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -662,24 +734,11 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
   }
 
   Widget _circleBtn(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
+    return GlassContainer(
+      width: 38, height: 38,
+      borderRadius: BorderRadius.circular(AppRadii.avatar),
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(19),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            ),
-            child: Icon(icon, color: _cream, size: 15),
-          ),
-        ),
-      ),
+      child: Center(child: Icon(icon, color: _cream, size: 15)),
     );
   }
 
@@ -688,22 +747,19 @@ class _BookingCheckoutScreenState extends ConsumerState<BookingCheckoutScreen> {
     EdgeInsetsGeometry? padding,
     BoxBorder? border,
   }) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ??
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-            border: border ??
-                Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: child,
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: border,
+      ),
+      child: GlassContainer(
+        borderRadius: BorderRadius.circular(16),
+        padding: padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        child: child,
       ),
     );
   }
 }
+
+enum _PayMethod { telebirr, cbeBirr, bankCard }
