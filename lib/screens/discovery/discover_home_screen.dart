@@ -131,13 +131,13 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
                   ),
                 ],
               ),
-              onTap: () {},
+              onTap: () => _showNotificationsModal(context),
             ),
             const SizedBox(width: 8),
             _iconBtn(
               context,
               child: Icon(Icons.mail_outline, size: 15, color: onSurface),
-              onTap: () {},
+              onTap: () => _showMessagesModal(context),
             ),
           ],
         ),
@@ -187,9 +187,20 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           return GestureDetector(
             onTap: () {
               setState(() => _selectedCategory = i);
-              // Route to relevant section
               if (i == 0) context.pushNamed('hotel-list');
-              if (i == 2) context.pushNamed('search');
+              if (i == 1 || i == 2 || i == 5) context.pushNamed('search');
+              if (i == 3) context.push('/event/e1');
+              if (i == 4) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Ethiopian Airlines Flight Demo: ADD ↔ LLI (Daily flights available)',
+                      style: GoogleFonts.inter(fontSize: 12),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
             },
             child: SizedBox(
               width: 64,
@@ -470,7 +481,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
         _sectionHead(
           context,
           title: 'Upcoming events',
-          onSeeAll: () {},
+          onSeeAll: () => context.push('/event/e1'),
           onSurface: onSurface,
         ),
         SizedBox(
@@ -618,6 +629,7 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
   }
 
   Widget _restaurantCard(BuildContext context, Restaurant restaurant, Color onSurface, Color dim) {
+    final favorited = _favorited.contains(restaurant.id);
     return GestureDetector(
       onTap: () => context.push('/restaurant/${restaurant.id}'),
       child: GlassContainer(
@@ -626,25 +638,50 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            restaurant.coverPath != null
-                ? ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
-                    child: Image.asset(restaurant.coverPath!, height: 100, width: double.infinity, fit: BoxFit.cover),
-                  )
-                : Container(
-                    height: 100,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF4A2F20), Color(0xFF20140C)],
+            Stack(
+              children: [
+                restaurant.coverPath != null
+                    ? ClipRRect(
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadii.card)),
+                        child: Image.asset(restaurant.coverPath!, height: 100, width: double.infinity, fit: BoxFit.cover),
+                      )
+                    : Container(
+                        height: 100,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF4A2F20), Color(0xFF20140C)],
+                          ),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(AppRadii.card),
+                          ),
+                        ),
+                        child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 24)),
                       ),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(AppRadii.card),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      favorited ? _favorited.remove(restaurant.id) : _favorited.add(restaurant.id);
+                    }),
+                    child: GlassContainer(
+                      width: 24,
+                      height: 24,
+                      borderRadius: BorderRadius.circular(AppRadii.avatar),
+                      child: Center(
+                        child: Icon(
+                          favorited ? Icons.favorite : Icons.favorite_border,
+                          size: 11,
+                          color: favorited ? AppColors.accent : Colors.white,
+                        ),
                       ),
                     ),
-                    child: const Center(child: Icon(Icons.image_not_supported, color: Colors.white24, size: 24)),
                   ),
+                ),
+              ],
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(11, 10, 11, 12),
               child: Column(
@@ -828,15 +865,115 @@ class _DiscoverHomeScreenState extends State<DiscoverHomeScreen> {
           navItem(
             Icons.calendar_today_outlined,
             'Bookings',
-            onTap: () {},
+            onTap: () => context.push('/booking/h1'),
           ),
           navItem(
             Icons.person_outline,
             'Profile',
-            onTap: () {},
+            onTap: () => context.push('/profile-setup'),
           ),
         ]),
       ],
+    );
+  }
+
+  void _showNotificationsModal(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => GlassContainer(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Notifications',
+                  style: GoogleFonts.fraunces(fontSize: 18, fontWeight: FontWeight.bold, color: onSurface),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _notifItem('Your booking at Lucy Hotel Lalibela is confirmed! 🏨', '10 mins ago', Icons.check_circle_outline),
+            _notifItem('Timkat Eve celebration starts tomorrow in Gonder 🎆', '2 hrs ago', Icons.event_outlined),
+            _notifItem('Special offer: 15% discount on Ben Abeba dining 🍽️', 'Yesterday', Icons.local_offer_outlined),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showMessagesModal(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => GlassContainer(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Messages',
+                  style: GoogleFonts.fraunces(fontSize: 18, fontWeight: FontWeight.bold, color: onSurface),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _notifItem('Lucy Hotel Concierge: "Selam! We have confirmed your airport shuttle."', 'Just now', Icons.chat_bubble_outline),
+            _notifItem('Ben Abeba Staff: "Your table reservation for 2 is confirmed for 7 PM."', '1 hr ago', Icons.restaurant_outlined),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _notifItem(String text, String time, IconData icon) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 16, color: AppColors.accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: onSurface)),
+                Text(time, style: GoogleFonts.inter(fontSize: 10, color: onSurface.withValues(alpha: 0.5))),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
